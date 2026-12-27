@@ -70,6 +70,29 @@ class TemplateCatalogTest extends GroovyTestCase {
         }
     }
 
+    void testContentAboveTheLimitIsUnprocessable() {
+        Path dir = TenantPaths.templateDir('catalogbomb')
+        Files.createDirectories(dir)
+        ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(dir.resolve('Letter.ott')))
+        try {
+            zip.putNextEntry(new ZipEntry('content.xml'))
+            zip.write('<a>'.getBytes('UTF-8'))
+            byte[] block = (' ' * (1024 * 1024)).getBytes('UTF-8')
+            21.times { zip.write(block) }
+            zip.write('</a>'.getBytes('UTF-8'))
+            zip.closeEntry()
+        } finally {
+            zip.close()
+        }
+        try {
+            TemplateCatalog.describe('catalogbomb', 'Letter')
+            fail('content.xml is too large')
+        } catch (OdiseeException e) {
+            assertEquals(OdiseeException.UNPROCESSABLE, e.httpStatus)
+            assertTrue(e.message.contains('is larger than'))
+        }
+    }
+
     private static void writeTemplate(Path target) {
         String content = '''<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0">

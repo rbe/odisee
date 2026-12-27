@@ -28,6 +28,9 @@ import java.util.zip.ZipFile
  */
 final class TemplateCatalog {
 
+    /** The most bytes of an unpacked {@code content.xml}. A small upload can unpack to far more. */
+    private static final int MAX_CONTENT_BYTES = 20 * 1024 * 1024
+
     private TemplateCatalog() {
     }
 
@@ -76,7 +79,11 @@ final class TemplateCatalog {
             if (entry == null) {
                 throw new OdiseeException("Template '${file.fileName}' has no content.xml", OdiseeException.UNPROCESSABLE)
             }
-            def xml = new XmlSlurper(false, false).parse(zip.getInputStream(entry))
+            byte[] content = zip.getInputStream(entry).withCloseable { it.readNBytes(MAX_CONTENT_BYTES + 1) }
+            if (content.length > MAX_CONTENT_BYTES) {
+                throw new OdiseeException("The content.xml of template '${file.fileName}' is larger than ${MAX_CONTENT_BYTES} bytes", OdiseeException.UNPROCESSABLE)
+            }
+            def xml = new XmlSlurper(false, false).parse(new ByteArrayInputStream(content))
             List<String> userFields = []
             List<String> bookmarks = []
             List<String> tables = []
