@@ -23,6 +23,7 @@ import org.odisee.ooo.connection.OfficeConnection
 import org.odisee.ooo.connection.OfficeConnectionFactory
 import org.odisee.shared.OdiseeConstant
 import org.odisee.uno.UnoCategory
+import org.odisee.uno.UnoHelper
 import org.odisee.writer.OOoBookmarkCategory
 import org.odisee.writer.OOoCursorCategory
 import org.odisee.writer.OOoDocumentCategory
@@ -255,10 +256,7 @@ class InstructionPathsTest extends GroovyTestCase {
 
     /** Calls an open function of the Odisee Basic module Document with a media descriptor that hides the document. */
     private void assertBasicFunctionOpensADocument(String function, String service, String... path) {
-        PropertyValue hidden = new PropertyValue()
-        hidden.Name = 'Hidden'
-        hidden.Value = Boolean.TRUE
-        PropertyValue[] mediaDescriptor = [hidden] as PropertyValue[]
+        PropertyValue[] mediaDescriptor = [UnoHelper.makePropertyValue('Hidden', true)] as PropertyValue[]
         List parameters = (path as List) + [mediaDescriptor]
         withOpenTemplate('HelloOdisee.ott') { XComponent component ->
             Object answer = OOoDocumentCategory.executeMacro(component,

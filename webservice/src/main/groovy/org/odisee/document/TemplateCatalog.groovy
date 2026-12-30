@@ -11,6 +11,7 @@ package org.odisee.document
 import groovy.json.JsonOutput
 import groovy.xml.XmlSlurper
 import org.odisee.api.OdiseeException
+import org.odisee.io.Compression
 import org.odisee.io.SafePaths
 import org.odisee.io.TenantPaths
 import org.odisee.shared.OdiseeConstant
@@ -79,9 +80,10 @@ final class TemplateCatalog {
             if (entry == null) {
                 throw new OdiseeException("Template '${file.fileName}' has no content.xml", OdiseeException.UNPROCESSABLE)
             }
-            byte[] content = zip.getInputStream(entry).withCloseable { it.readNBytes(MAX_CONTENT_BYTES + 1) }
-            if (content.length > MAX_CONTENT_BYTES) {
-                throw new OdiseeException("The content.xml of template '${file.fileName}' is larger than ${MAX_CONTENT_BYTES} bytes", OdiseeException.UNPROCESSABLE)
+            byte[] content = zip.getInputStream(entry).withCloseable {
+                Compression.readAtMost(it, MAX_CONTENT_BYTES,
+                        "The content.xml of template '${file.fileName}' is larger than ${MAX_CONTENT_BYTES} bytes",
+                        OdiseeException.UNPROCESSABLE)
             }
             def xml = new XmlSlurper(false, false).parse(new ByteArrayInputStream(content))
             List<String> userFields = []

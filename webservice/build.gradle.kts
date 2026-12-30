@@ -133,12 +133,11 @@ val readyFunctions = """
         bash -c "echo >/dev/tcp/127.0.0.1/${'$'}1" 2>/dev/null
     }
     # http_ok URL PORT: curl or python3 asks the URL. Without both, an open port counts.
-    # Both accept the self-signed certificate of the odisee image.
     http_ok() {
         if command -v curl >/dev/null 2>&1; then
-            curl -fsSk "${'$'}1" >/dev/null 2>&1
+            curl -fsS "${'$'}1" >/dev/null 2>&1
         elif command -v python3 >/dev/null 2>&1; then
-            python3 -c 'import ssl, sys, urllib.request; urllib.request.urlopen(sys.argv[1], timeout=2, context=ssl._create_unverified_context())' "${'$'}1" 2>/dev/null
+            python3 -c 'import sys, urllib.request; urllib.request.urlopen(sys.argv[1], timeout=2)' "${'$'}1" 2>/dev/null
         else
             port_open "${'$'}2"
         fi
@@ -272,25 +271,21 @@ tasks.register<Test>("libreOfficeTest") {
     }
 }
 
-fun odiseeContainerCommand(action: String, images: List<String> = emptyList()): List<String> {
-    val script = rootProject.file("gradle/odisee-containers.sh").absolutePath
-    return listOf("bash", script, action, podmanExecutable) + images
-}
-
 tasks.register<Exec>("removeOdiseeContainers") {
     group = "Odisee"
     description = "Remove the test containers odisee-lo-test and odisee-minio-test. A missing container is success."
-    commandLine = odiseeContainerCommand("rm")
+    commandLine(podmanExecutable, "rm", "-f", "--ignore", "odisee-lo-test", "odisee-minio-test")
 }
 
 tasks.register<Exec>("cleanOdiseeImages") {
     group = "Odisee"
     description = "Remove the LibreOffice test image, its stage image, and the MinIO and Keycloak images. A missing image is success."
     dependsOn("removeOdiseeContainers")
-    commandLine = odiseeContainerCommand("images", listOf(
+    commandLine(
+        podmanExecutable, "rmi", "--ignore",
         "odisee-libreoffice-test:local",
         "odisee-office:local",
         minioImage,
         keycloakImage,
-    ))
+    )
 }

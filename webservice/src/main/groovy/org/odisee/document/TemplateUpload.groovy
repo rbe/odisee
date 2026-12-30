@@ -9,6 +9,7 @@
 package org.odisee.document
 
 import org.odisee.api.OdiseeException
+import org.odisee.io.Compression
 import org.odisee.io.SafePaths
 import org.odisee.io.TenantPaths
 
@@ -50,10 +51,8 @@ final class TemplateUpload {
         if (body == null) {
             throw new OdiseeException('The template file is missing', OdiseeException.BAD_REQUEST)
         }
-        byte[] bytes = body.readNBytes(MAX_BYTES + 1)
-        if (bytes.length > MAX_BYTES) {
-            throw new OdiseeException("The template file is larger than ${MAX_BYTES} bytes", PAYLOAD_TOO_LARGE)
-        }
+        byte[] bytes = Compression.readAtMost(body, MAX_BYTES,
+                "The template file is larger than ${MAX_BYTES} bytes", PAYLOAD_TOO_LARGE)
         if (bytes.length == 0) {
             throw new OdiseeException('The template file is missing', OdiseeException.BAD_REQUEST)
         }
