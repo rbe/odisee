@@ -16,6 +16,7 @@ import java.nio.file.Path
 import java.security.Principal
 
 /**
+ * {@code GET /template} lists the templates of the logged-in user.
  * {@code GET /template/{name}} lists fields and revisions for the logged-in user.
  * {@code POST /template/{name}} stores the body as the next revision of that template.
  * The caller is the security context, the same source {@code POST /document/generate} uses.
@@ -23,6 +24,12 @@ import java.security.Principal
 class TemplateController {
 
     static final int CREATED = 201
+
+    def list() {
+        answer(200) { Principal caller ->
+            TemplateList.json(caller.name, offsetOf(params.offset?.toString()))
+        }
+    }
 
     def show() {
         answerCatalog(200) { Principal caller ->
@@ -37,18 +44,37 @@ class TemplateController {
         }
     }
 
+    static int offsetOf(String offset) {
+        if (!offset) {
+            return 0
+        }
+        if (!(offset ==~ /[0-9]{1,9}/)) {
+            throw new OdiseeException('offset must be a number from 0', OdiseeException.BAD_REQUEST)
+        }
+        Integer.parseInt(offset)
+    }
+
     /**
      * Runs the action for the logged-in caller, then answers the catalog of the template.
      */
     private void answerCatalog(int status, Closure action) {
+        answer(status) { Principal caller ->
+            action.call(caller)
+            TemplateCatalog.toJson(TemplateCatalog.describe(caller.name, params.name?.toString()))
+        }
+    }
+
+    /**
+     * Answers the JSON text that the closure makes for the logged-in caller.
+     */
+    private void answer(int status, Closure<String> json) {
         boolean errorResponse = false
         try {
             Principal caller = DocumentController.requireCaller(DocumentController.callerFromContext(request.userPrincipal))
-            action.call(caller)
-            Map catalog = TemplateCatalog.describe(caller.name, params.name?.toString())
+            String body = json.call(caller)
             response.status = status
             response.contentType = 'application/json'
-            response.outputStream << TemplateCatalog.toJson(catalog)
+            response.outputStream << body
             response.outputStream.flush()
         } catch (IOException | OdiseeException | IllegalArgumentException | IllegalStateException e) {
             errorResponse = true

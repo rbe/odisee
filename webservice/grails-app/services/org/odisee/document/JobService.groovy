@@ -23,6 +23,7 @@ import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.ThreadFactory
+import java.util.concurrent.TimeUnit
 
 /**
  * Accepts a job, runs generation off the request thread, and stores the result
@@ -33,6 +34,15 @@ import java.util.concurrent.ThreadFactory
 class JobService {
 
     static scope = 'singleton'
+
+    /** OrgMe waits 30 seconds for the answer of a tool. */
+    static final long WAIT_MILLIS = 20_000L
+
+    private static final long POLL_MILLIS = 100L
+
+    private static final Set<String> RUNNING = ['queued', 'running'] as Set<String>
+
+    long waitMillis = WAIT_MILLIS
 
     OdiseeService odiseeService
 
@@ -65,6 +75,20 @@ class JobService {
             execute(caller, id, body)
         }
         id
+    }
+
+    /**
+     * Waits until the job ends, but not longer than {@code waitMillis}.
+     * @return the job as it is then
+     */
+    Map awaitEnd(String user, String id) {
+        long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(waitMillis)
+        Map job = JobStore.require(user, id)
+        while (RUNNING.contains(job.status) && System.nanoTime() < end) {
+            Thread.sleep(POLL_MILLIS)
+            job = JobStore.require(user, id)
+        }
+        job
     }
 
     void execute(Principal principal, String id, Element xml) {

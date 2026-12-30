@@ -11,7 +11,8 @@ package org.odisee.document
 import groovy.json.JsonOutput
 
 /**
- * The body of {@code GET /health}: the subsystem name of rule 8, the program version, and the contract version.
+ * The body of {@code GET /health}: the subsystem name of rule 8, the program version, the contract version,
+ * and the flag of {@code GET /tools}.
  */
 final class SubsystemHealth {
 
@@ -23,7 +24,7 @@ final class SubsystemHealth {
     }
 
     static String json(String version) {
-        JsonOutput.toJson([name: NAME, version: version?.trim() ?: 'unknown', contract: CONTRACT])
+        JsonOutput.toJson([name: NAME, version: version?.trim() ?: 'unknown', contract: CONTRACT, tools: true])
     }
 
 }

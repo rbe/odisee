@@ -18,7 +18,7 @@ class SubsystemContractTest extends GroovyTestCase {
 
     void testHealthNamesOdiseeItsVersionAndContractFour() {
         Map body = new JsonSlurper().parseText(SubsystemHealth.json('2.6.0')) as Map
-        assertEquals([name: 'odisee26', version: '2.6.0', contract: 4], body)
+        assertEquals([name: 'odisee26', version: '2.6.0', contract: 4, tools: true], body)
         assertEquals('unknown', (new JsonSlurper().parseText(SubsystemHealth.json(null)) as Map).version)
     }
 
@@ -27,7 +27,7 @@ class SubsystemContractTest extends GroovyTestCase {
         assertEquals('j1', body.id)
         assertEquals('done', body.state)
         assertNull(body.progress)
-        assertEquals([filename: 'Invoice.pdf', document: '/document/jobs/j1', bucket: null, key: null], body.result)
+        assertEquals([filename: 'Invoice.pdf', document: '/document/jobs/j1', file: '/document/jobs/j1/file', bucket: null, key: null], body.result)
         assertNull(body.error)
         assertEquals(['id', 'state', 'progress', 'result', 'error'] as Set, body.keySet())
     }

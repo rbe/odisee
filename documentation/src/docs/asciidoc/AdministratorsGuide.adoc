@@ -353,7 +353,8 @@ The templates of OrgMe are then under `user/orgme/template/` of the data folder.
 OpenID Connect tokens still work beside it.
 The start log names the data folder and the token file, never the token.
 
-`GET /odisee/health` answers `{"name":"odisee26","version":"...","contract":2}`. It needs a login.
+`GET /odisee/health` answers `{"name":"odisee26","version":"...","contract":4,"tools":true}`. It needs a login.
+`GET /odisee/tools` lists the tools that the assistant of OrgMe may call when the owner turns them on in OrgMe.
 `shared/openapi.json` describes the routes for OrgMe.
 `make contract-check` checks that file against the public package `rbe/orgme-contract`.
 
