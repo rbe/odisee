@@ -9,9 +9,8 @@
 package org.odisee.document
 
 import groovy.json.JsonOutput
-import groovy.xml.XmlSlurper
 import org.odisee.api.OdiseeException
-import org.odisee.io.Compression
+import org.odisee.io.LimitedInputStream
 import org.odisee.io.SafePaths
 import org.odisee.io.TenantPaths
 import org.odisee.shared.OdiseeConstant
@@ -80,40 +79,15 @@ final class TemplateCatalog {
             if (entry == null) {
                 throw new OdiseeException("Template '${file.fileName}' has no content.xml", OdiseeException.UNPROCESSABLE)
             }
-            byte[] content = zip.getInputStream(entry).withCloseable {
-                Compression.readAtMost(it, MAX_CONTENT_BYTES,
-                        "The content.xml of template '${file.fileName}' is larger than ${MAX_CONTENT_BYTES} bytes",
-                        OdiseeException.UNPROCESSABLE)
-            }
-            def xml = new XmlSlurper(false, false).parse(new ByteArrayInputStream(content))
-            List<String> userFields = []
-            List<String> bookmarks = []
-            List<String> tables = []
-            xml.'**'.each { node ->
-                String local = node.name()?.toString()
-                Map attrs = node.attributes()
-                if (local == 'text:user-field-decl' || local == 'text:user-field-get') {
-                    add(userFields, attrs['text:name']?.toString())
-                } else if (local == 'text:bookmark' || local == 'text:bookmark-start') {
-                    add(bookmarks, attrs['text:name']?.toString())
-                } else if (local == 'table:table') {
-                    add(tables, attrs['table:name']?.toString())
-                }
-            }
-            [userFields: userFields, bookmarks: bookmarks, tables: tables]
+            String tooLarge = "The content.xml of template '${file.fileName}' is larger than ${MAX_CONTENT_BYTES} bytes"
+            new LimitedInputStream(zip.getInputStream(entry), MAX_CONTENT_BYTES, tooLarge, OdiseeException.UNPROCESSABLE)
+                    .withCloseable { TemplateInventory.read(it) }
         } catch (OdiseeException e) {
             throw e
         } catch (IOException | SAXException | ParserConfigurationException | IllegalStateException e) {
             throw new OdiseeException("Template '${file.fileName}' is not a readable document", OdiseeException.UNPROCESSABLE)
         } finally {
             zip?.close()
-        }
-    }
-
-    private static void add(List<String> names, String value) {
-        String trimmed = value?.trim()
-        if (trimmed && !names.contains(trimmed)) {
-            names.add(trimmed)
         }
     }
 
