@@ -41,6 +41,7 @@ final class JobResponses {
     /**
      * The job state of rule 4 of rbe/orgme-contract, for {@code GET /jobs/{id}}.
      * {@code succeeded} is {@code done}. Odisee cannot measure progress. The result names the file, not its bytes.
+     * {@code document} answers it as base64 in JSON, {@code file} as the file itself.
      */
     static String contractBody(Map job) {
         String state = job?.status == 'succeeded' ? 'done' : job?.status
@@ -51,6 +52,7 @@ final class JobResponses {
                 result  : state == 'done' ? [
                         filename: job?.filename,
                         document: "/document/jobs/${job?.id}".toString(),
+                        file    : "/document/jobs/${job?.id}/file".toString(),
                         bucket  : job?.bucket,
                         key     : job?.key
                 ] : null,

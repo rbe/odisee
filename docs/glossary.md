@@ -6,6 +6,7 @@ Each row is one term that the user and the agents use for one thing. `r-record` 
 | --- | --- | --- |
 | ADR | An architecture decision record: one file that states a rule for every change, with the reason. | `docs/adr/` |
 | allow-list | A list of values that a check accepts; the check rejects every other value. | `none` |
+| assistant tool | One function of Odisee that the assistant of OrgMe can call. | `webservice/src/main/groovy/org/odisee/document/AssistantTools.groovy` |
 | AUTO_PUBLISH | A GitHub repository variable; if it is `true`, a push to `master` also runs the publish jobs. | `.github/workflows/ci.yml` |
 | bearer token | The login token that a client sends in the header `Authorization: Bearer`. | `none` |
 | board | The files that record open work and rules: the roadmap, the ADRs, the history files, and the glossary. | `docs/` |

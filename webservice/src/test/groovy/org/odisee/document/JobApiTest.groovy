@@ -206,6 +206,20 @@ class JobApiTest extends GroovyTestCase {
         assertTrue(Files.isRegularFile(JobStore.file(ada, id)))
     }
 
+    void testAwaitEndAnswersTheEndedJobAndDoesNotWaitLongerThanItsLimit() {
+        String ada = user('jobwait')
+        JobService jobs = new JobService()
+        JobStore.create(ada, 'ends', null)
+        JobStore.create(ada, 'stays', null)
+        Thread.start {
+            Thread.sleep(150)
+            JobStore.update(ada, 'ends', [status: 'succeeded', filename: 'Letter.pdf'])
+        }
+        assertEquals('succeeded', jobs.awaitEnd(ada, 'ends').status)
+        jobs.waitMillis = 50L
+        assertEquals('queued', jobs.awaitEnd(ada, 'stays').status)
+    }
+
     void testOffListCallbackIsNotPosted() {
         String ada = user('joboff')
         boolean posted = false
