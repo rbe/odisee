@@ -38,17 +38,26 @@ final class TemplateCatalog {
         String safeUser = TenantPaths.requireUserName(user)
         String safeName = SafePaths.requireSimpleName(templateName, 'template name')
         Path dir = TenantPaths.templateDir(safeUser)
+        Path file = requireTemplate(safeUser, safeName)
+        Map inventory = readInventory(file)
+        [
+                name      : safeName,
+                revision  : TemplateLocator.revisionOf(file),
+                userFields: inventory.userFields,
+                bookmarks : inventory.bookmarks,
+                tables    : inventory.tables,
+                revisions : TemplateLocator.revisions(dir, safeName),
+        ]
+    }
+
+    /**
+     * The file of the newest revision. A name that the user does not have is HTTP 404.
+     */
+    static Path requireTemplate(String user, String templateName) {
+        String safeUser = TenantPaths.requireUserName(user)
+        String safeName = SafePaths.requireSimpleName(templateName, 'template name')
         try {
-            Path file = TemplateLocator.locate(dir, safeName, OdiseeConstant.S_LATEST)
-            Map inventory = readInventory(file)
-            return [
-                    name      : safeName,
-                    revision  : TemplateLocator.revisionOf(file),
-                    userFields: inventory.userFields,
-                    bookmarks : inventory.bookmarks,
-                    tables    : inventory.tables,
-                    revisions : TemplateLocator.revisions(dir, safeName),
-            ]
+            return TemplateLocator.locate(TenantPaths.templateDir(safeUser), safeName, OdiseeConstant.S_LATEST)
         } catch (OdiseeException e) {
             if (e.httpStatus == OdiseeException.NOT_FOUND) {
                 throw new OdiseeException("Template '${safeName}' does not exist for user '${safeUser}'", OdiseeException.NOT_FOUND)

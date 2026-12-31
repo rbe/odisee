@@ -97,7 +97,8 @@ Either limit is HTTP 400.
 `GET /document/jobs/{id}` returns `status`, `failedInstruction`, and `file`.
 Jobs are private to the caller.
 `GET /jobs/{id}` returns the job state of the OrgMe contract: `id`, `state` (`queued`, `running`, `done`, or `failed`), `progress` (always `null`), `result`, and `error`.
-When the job is `done`, `result` names `filename`, `document` (the path of `GET /document/jobs/{id}`), `bucket`, and `key`.
+When the job is `done`, `result` names `filename`, `document` (the path of `GET /document/jobs/{id}`), `file` (the path of `GET /document/jobs/{id}/file`), `bucket`, and `key`.
+`GET /document/jobs/{id}/file` returns the document itself.
 A job is the file `var/user/{name}/jobs/{id}.json`.
 Odisee deletes a job and its directory `var/user/{name}/output/{id}/` 7 days after the last change of the job. After that, `GET /document/jobs/{id}` is HTTP 404.
 A callback is a query parameter on `POST /document/jobs`.
@@ -110,12 +111,30 @@ The host must be a public external host. Loopback, link-local, private, and inte
 
 === Templates
 
+`GET /template` lists the templates of the caller by name, each with its newest revision.
+When the answer has `next`, there are more templates: send that number as `offset`.
+
 `POST /template/{name}` uploads a Writer, Calc, or Impress template for the caller.
 The body is the file itself, for example `curl --data-binary @Invoice.ott`.
 Odisee stores it as the next revision, `var/user/{user}/template/{name}/rev/{N}.ott`.
 An upload never replaces an older revision. A request without a revision uses the newest one.
 The answer is HTTP 201 with the same JSON as `GET /template/{name}`: the fields, the bookmarks, the tables, and the revisions.
 A file that is not an ODF template is HTTP 422. A body over 10 MiB is HTTP 413. An empty body is HTTP 400.
+
+`POST /template/{name}/documents` makes a document from a Writer template and a short JSON body.
+`format` is `pdf`, `odt`, or `docx`. The default is `pdf`.
+`userFields` and `bookmarks` are lists of `name` and `value`, and `tableCells` is a list of `table`, `cell`, and `value`.
+Any other key is HTTP 400.
+Odisee starts a job, waits up to 20 seconds, and answers HTTP 202 with the job state of `GET /jobs/{id}`.
+
+[source,json]
+----
+{
+  "format": "pdf",
+  "userFields": [{ "name": "Hallo", "value": "Odisee" }],
+  "tableCells": [{ "table": "Tabelle1", "cell": "A4", "value": "support@odisee.de" }]
+}
+----
 
 === Instructions
 

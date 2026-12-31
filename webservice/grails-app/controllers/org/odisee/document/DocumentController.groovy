@@ -166,18 +166,56 @@ class DocumentController {
         }
     }
 
+    /**
+     * {@code GET /document/jobs/{id}/file}: the file of a job that succeeded, as the file itself.
+     */
+    def showJobFile() {
+        withJob { String user, Map job ->
+            final byte[] bytes = JobStore.fileBytes(user, job)
+            if (bytes == null) {
+                throw new OdiseeException("Job '${job.id}' has no file", OdiseeException.NOT_FOUND)
+            }
+            DocumentStreamer.stream(response, new Document(filename: job.filename, bytes: bytes))
+        }
+    }
+
+    /**
+     * {@code POST /template/{name}/documents}: starts a job that fills the template with the given values.
+     * It waits a short time for the end of the job and answers 202 with the job state of {@code GET /jobs/{id}}.
+     */
+    def makeDocument() {
+        withCaller { Principal caller ->
+            final String name = SafePaths.requireSimpleName(params.name?.toString(), 'template name')
+            final byte[] body = Compression.readLimited(request.inputStream)
+            TemplateCatalog.requireTemplate(caller.name, name)
+            final String id = jobService.submit(caller, TemplateValues.toRequest(name, body), null)
+            answerJson(JobResponses.contractBody(jobService.awaitEnd(caller.name, id)), JobResponses.ACCEPTED)
+        }
+    }
+
     private void answerJob(Closure<String> body) {
-        boolean errorResponse = false
-        try {
-            final Principal caller = requireCaller(callerFromContext(request.userPrincipal))
+        withJob { String user, Map job -> answerJson(body.call(user, job)) }
+    }
+
+    private void withJob(Closure action) {
+        withCaller { Principal caller ->
             final String id = SafePaths.requireSimpleName(params.id?.toString(), 'job')
             final String user = org.odisee.io.TenantPaths.requireUserName(caller.name)
-            final Map job = JobStore.require(user, id)
-            final String json = body.call(user, job)
-            response.status = 200
-            response.contentType = 'application/json; charset=UTF-8'
-            response.outputStream << json
-            response.outputStream.flush()
+            action.call(user, JobStore.require(user, id))
+        }
+    }
+
+    private void answerJson(String json, int status = 200) {
+        response.status = status
+        response.contentType = 'application/json; charset=UTF-8'
+        response.outputStream << json
+        response.outputStream.flush()
+    }
+
+    private void withCaller(Closure action) {
+        boolean errorResponse = false
+        try {
+            action.call(requireCaller(callerFromContext(request.userPrincipal)))
         } catch (e) {
             errorResponse = true
             processThrowable(e)

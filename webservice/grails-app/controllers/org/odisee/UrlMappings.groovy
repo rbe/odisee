@@ -9,13 +9,17 @@ class UrlMappings {
         '404'(view: '/notFound')
         '/ready'(controller: 'ready', action: 'index')
         '/health'(controller: 'health', action: 'index', method: 'GET')
+        '/tools'(controller: 'tools', action: 'index', method: 'GET')
         "/jobs/$id"(controller: 'document', action: 'showJobState', method: 'GET')
+        '/template'(controller: 'template', action: 'list', method: 'GET')
         "/template/$name"(controller: 'template', action: 'show', method: 'GET')
         "/template/$name"(controller: 'template', action: 'upload', method: 'POST')
+        "/template/$name/documents"(controller: 'document', action: 'makeDocument', method: 'POST')
         '/document/generate'(controller: 'document', action: 'generate')
         "/document/generate/$id?"(controller: 'document', action: 'generate')
         '/document/jobs'(controller: 'document', action: 'submitJob', method: 'POST')
         "/document/jobs/$id"(controller: 'document', action: 'showJob', method: 'GET')
+        "/document/jobs/$id/file"(controller: 'document', action: 'showJobFile', method: 'GET')
     }
 
 }
