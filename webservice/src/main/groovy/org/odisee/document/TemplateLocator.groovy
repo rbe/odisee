@@ -15,6 +15,7 @@ import org.odisee.shared.OdiseeConstant
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.regex.Matcher
+import java.util.regex.Pattern
 
 /**
  * Find a template under one user's template directory.
@@ -167,13 +168,13 @@ final class TemplateLocator {
         if (!Files.isDirectory(templateDir)) {
             return
         }
-        EXTENSIONS.each { String extension ->
-            Files.newDirectoryStream(templateDir, "${templateName}_rev*.${extension}").withCloseable { stream ->
-                stream.each { Path candidate ->
-                    Matcher matcher = (candidate.fileName.toString() =~ NUMBERED)
-                    if (matcher.find()) {
-                        visitor.call(candidate, Integer.parseInt(matcher.group(1)))
-                    }
+        // The name is matched as text, so no character of a request name is a search pattern.
+        Pattern flat = Pattern.compile('^' + Pattern.quote(templateName) + NUMBERED)
+        Files.newDirectoryStream(templateDir).withCloseable { stream ->
+            stream.each { Path candidate ->
+                Matcher matcher = flat.matcher(candidate.fileName.toString())
+                if (matcher.matches()) {
+                    visitor.call(candidate, Integer.parseInt(matcher.group(1)))
                 }
             }
         }

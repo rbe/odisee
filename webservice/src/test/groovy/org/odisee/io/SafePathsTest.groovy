@@ -34,17 +34,6 @@ class SafePathsTest extends GroovyTestCase {
         assertRejected('../secret')
     }
 
-    void testANameWithAGlobBraceIsRejected() {
-        ['{Rechnung,x}', '{a', 'a}'].each { String name ->
-            try {
-                SafePaths.requireSimpleName(name, 'template name')
-                fail(name)
-            } catch (OdiseeException e) {
-                assertEquals(name, OdiseeException.BAD_REQUEST, e.httpStatus)
-            }
-        }
-    }
-
     private void assertRejected(String relative) {
         try {
             SafePaths.resolveInside(root, relative)

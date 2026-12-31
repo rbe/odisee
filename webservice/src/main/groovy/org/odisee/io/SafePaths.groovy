@@ -24,8 +24,7 @@ final class SafePaths {
         if (name == null || name.trim().isEmpty()
                 || name.contains('/') || name.contains('\\')
                 || name.contains('..') || name.contains('\0')
-                || name.contains('*') || name.contains('?') || name.contains('[')
-                || name.contains('{') || name.contains('}')) {
+                || name.contains('*') || name.contains('?') || name.contains('[')) {
             throw new OdiseeException("Invalid ${label} '${name}'", OdiseeException.BAD_REQUEST)
         }
         name.trim()
