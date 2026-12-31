@@ -45,6 +45,34 @@
         }
       }
     },
+    "/tools": {
+      "get": {
+        "operationId": "tools",
+        "summary": "The tools for the assistant of OrgMe",
+        "responses": {
+          "200": {
+            "description": "The tools (rule 17 of rbe/orgme-contract)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No login, or a wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/document/generate": {
       "post": {
         "operationId": "generateDocument",
@@ -223,6 +251,65 @@
         }
       }
     },
+    "/document/jobs/{id}/file": {
+      "get": {
+        "operationId": "jobFile",
+        "summary": "The file of a job that is done",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The document, for example a PDF/A file",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No login, or a wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No job of the caller has this id, or it has no file",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/jobs/{id}": {
       "get": {
         "operationId": "jobState",
@@ -270,6 +357,56 @@
           },
           "404": {
             "description": "No job of the caller has this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/template": {
+      "get": {
+        "operationId": "listTemplates",
+        "summary": "The templates of the caller, sorted by name",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "The next of the last answer",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The templates. next is there when there are more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The offset is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No login, or a wrong token",
             "content": {
               "application/json": {
                 "schema": {
@@ -435,6 +572,84 @@
           }
         }
       }
+    },
+    "/template/{name}/documents": {
+      "post": {
+        "operationId": "makeDocument",
+        "summary": "Fill a Writer template with values, and wait a short time for the document",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateValues"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The state of the job that makes the document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The name or the body is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No login, or a wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The template does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -463,7 +678,8 @@
         "required": [
           "name",
           "version",
-          "contract"
+          "contract",
+          "tools"
         ],
         "properties": {
           "name": {
@@ -476,6 +692,10 @@
           "contract": {
             "type": "integer",
             "const": 4
+          },
+          "tools": {
+            "type": "boolean",
+            "const": true
           }
         }
       },
@@ -542,7 +762,8 @@
         "type": "object",
         "required": [
           "filename",
-          "document"
+          "document",
+          "file"
         ],
         "properties": {
           "filename": {
@@ -551,6 +772,10 @@
           "document": {
             "type": "string",
             "description": "The path of GET /document/jobs/{id}, which returns the file as base64"
+          },
+          "file": {
+            "type": "string",
+            "description": "The path of GET /document/jobs/{id}/file, which returns the file itself"
           },
           "bucket": {
             "type": [
@@ -606,6 +831,181 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "TemplateList": {
+        "type": "object",
+        "required": [
+          "templates",
+          "total"
+        ],
+        "properties": {
+          "templates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "revision"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "TemplateValues": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "odt",
+              "docx"
+            ],
+            "default": "pdf"
+          },
+          "userFields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "value"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "bookmarks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "value"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "tableCells": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "table",
+                "cell",
+                "value"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "table": {
+                  "type": "string"
+                },
+                "cell": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z]+[1-9][0-9]*$"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ToolList": {
+        "type": "object",
+        "required": [
+          "tools"
+        ],
+        "properties": {
+          "tools": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/Tool"
+            }
+          }
+        }
+      },
+      "Tool": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "input",
+          "method",
+          "path",
+          "kind",
+          "external"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "input": {
+            "type": "object"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "DELETE"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write",
+              "delete"
+            ]
+          },
+          "external": {
+            "type": "boolean"
           }
         }
       }
