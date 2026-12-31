@@ -32,7 +32,6 @@ final class SafePaths {
                 && !name.contains('/') && !name.contains('\\')
                 && !name.contains('..') && !name.contains('\0')
                 && !name.contains('*') && !name.contains('?') && !name.contains('[')
-                && !name.contains('{') && !name.contains('}')
     }
 
     static Path resolveInside(Path root, String relative) {

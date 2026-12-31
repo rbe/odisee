@@ -32,6 +32,23 @@ class TemplateLocatorTest extends GroovyTestCase {
         assertEquals('10', TemplateLocator.revisionOf(found))
     }
 
+    void testANameWithBracesFindsOnlyItsOwnFiles() {
+        Files.createFile(dir.resolve('Rechnung_rev5.ott'))
+        Files.createFile(dir.resolve('{Rechnung,x}_rev2.ott'))
+
+        assertEquals('{Rechnung,x}_rev2.ott',
+                TemplateLocator.locate(dir, '{Rechnung,x}', 'LATEST').fileName.toString())
+        assertEquals(['2'], TemplateLocator.revisions(dir, '{Rechnung,x}'))
+        assertEquals([], TemplateLocator.revisions(dir, '{Rechnung,y}'))
+    }
+
+    void testARevisionOfAnotherNameWithTheSameStartIsNotCounted() {
+        Files.createFile(dir.resolve('Rechnung_rev1.ott'))
+        Files.createFile(dir.resolve('Rechnung_revision_rev7.ott'))
+
+        assertEquals(['1'], TemplateLocator.revisions(dir, 'Rechnung'))
+    }
+
     void testUnversionedFileIsRevisionOne() {
         Files.createFile(dir.resolve('HalloOdisee.ott'))
 
