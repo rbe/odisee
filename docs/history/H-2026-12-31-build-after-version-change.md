@@ -25,4 +25,16 @@ Missed check: no test built a second version in one folder.
 
 ## Review
 
-Not invoked yet.
+All six gates passed in Podman, also `integration` with LibreOffice. 1 test of `make test` is skipped, as before.
+- security: no secret in the diff, no listener, no input.
+- privacy: no personal data.
+- ux-ui-design: no screen.
+- api-design: no route.
+- observability: the step that failed without a message is gone.
+- performance: one copy of the JAR as before.
+- method rule, names: kept.
+- Left alone: `PackagingTest` reads the Makefile only and does not build the JAR, because that makes `make test` slower. `make clean` leaves `webservice/build` in place.
+- plan: proven: `make build` passes after a change of the version, by a build as 2.6.0, a build as 2.6.1, and then `make build` as 2.6.0 with both JARs in `webservice/build/libs`.
+- plan: proven: the image gets the JAR of the current version. In the same run, `cmp` found `build/dist/application.jar` equal to `webservice-2.6.0.jar`.
+regression: `testMakeBuildLeavesTheChoiceOfTheJarToGradle` failed on the old Makefile.
+Not run: `make images` on a Mac with this change.
