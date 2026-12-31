@@ -30,6 +30,13 @@ class UrlMappingsTest extends GroovyTestCase {
         assertRoute('POST', '/template/Letter', 'template', 'upload', [name: 'Letter'])
     }
 
+    void testToolRoutesReachTheirActions() {
+        assertRoute('GET', '/tools', 'tools', 'index', [:])
+        assertRoute('GET', '/template', 'template', 'list', [:])
+        assertRoute('POST', '/template/Letter/documents', 'document', 'makeDocument', [name: 'Letter'])
+        assertRoute('GET', '/document/jobs/42/file', 'document', 'showJobFile', [id: '42'])
+    }
+
     void testJobRoutesNameTheJob() {
         assertRoute('GET', '/document/jobs/42', 'document', 'showJob', [id: '42'])
         assertRoute('GET', '/jobs/42', 'document', 'showJobState', [id: '42'])

@@ -55,6 +55,8 @@ odisee26
 
 The image serves HTTPS only, on port 8443 inside and `https://127.0.0.1:8448/odisee` on the host, with a self-signed certificate. `ODISEE_HOME` is `/home/odisee` in the image, and `odictl` is on `PATH` there.
 
+Inside OrgMe, the assistant can list the templates and make a document from one. This works only after you turn on the switch „Werkzeuge von odisee26“ in OrgMe under Einstellungen (ADR-2026-12-30-znp).
+
 `make demo-data` copies two invoice templates of `webservice/src/test/demo` to `build/demo`, for a test without your own data. `make demo-data` of `rbe/finanzdesk` calls it for the demo data of OrgMe. The templates use the field names that OrgMe sends.
 
 ## Documentation

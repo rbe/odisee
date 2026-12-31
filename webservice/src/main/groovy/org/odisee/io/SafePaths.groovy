@@ -21,13 +21,17 @@ final class SafePaths {
     }
 
     static String requireSimpleName(String name, String label) {
-        if (name == null || name.trim().isEmpty()
-                || name.contains('/') || name.contains('\\')
-                || name.contains('..') || name.contains('\0')
-                || name.contains('*') || name.contains('?') || name.contains('[')) {
+        if (!isSimpleName(name)) {
             throw new OdiseeException("Invalid ${label} '${name}'", OdiseeException.BAD_REQUEST)
         }
         name.trim()
+    }
+
+    static boolean isSimpleName(String name) {
+        name != null && !name.trim().isEmpty()
+                && !name.contains('/') && !name.contains('\\')
+                && !name.contains('..') && !name.contains('\0')
+                && !name.contains('*') && !name.contains('?') && !name.contains('[')
     }
 
     static Path resolveInside(Path root, String relative) {

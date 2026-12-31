@@ -31,9 +31,11 @@ final class TemplateLocator {
 
     private static final List<String> EXTENSIONS = ['ott', 'ots', 'otp']
 
-    private static final String NUMBERED = /_rev(\d+)\.(ott|ots|otp)$/
+    private static final String NUMBERED = /_rev(\d{1,9})\.(ott|ots|otp)$/
 
-    private static final String REV_FILE = /^(\d+)\.(ott|ots|otp)$/
+    private static final String REV_FILE = /^(\d{1,9})\.(ott|ots|otp)$/
+
+    private static final String TEMPLATE_FILE = /^(.+?)(?:_rev\d+)?\.(?:ott|ots|otp)$/
 
     private TemplateLocator() {
     }
@@ -95,6 +97,28 @@ final class TemplateLocator {
             numbers.add(1)
         }
         numbers.collect { Integer.toString(it) }
+    }
+
+    /**
+     * The names of the templates in both layouts, sorted without regard to case.
+     */
+    static List<String> names(Path templateDir) {
+        if (templateDir == null || !Files.isDirectory(templateDir)) {
+            return []
+        }
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER.thenComparing(Comparator.<String> naturalOrder()))
+        Files.newDirectoryStream(templateDir).withCloseable { stream ->
+            stream.each { Path entry ->
+                String fileName = entry.fileName.toString()
+                Matcher file = (fileName =~ TEMPLATE_FILE)
+                if (Files.isDirectory(entry)) {
+                    names.add(fileName)
+                } else if (file.matches()) {
+                    names.add(file.group(1))
+                }
+            }
+        }
+        names.findAll { String name -> SafePaths.isSimpleName(name) && revisions(templateDir, name) } as List<String>
     }
 
     static String revisionOf(Path templateFile) {
