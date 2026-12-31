@@ -329,13 +329,11 @@ _setup:
 	$(GRADLE) --version; \
 	$(GRADLE) -q :dependencies :webservice:dependencies :clients:client-java:dependencies :documentation:dependencies > /dev/null
 
+# The task distJar copies the JAR of the current version to build/dist. The folder
+# webservice/build/libs is no source, because it also keeps the JARs of earlier versions.
 _build:
 	@set -eu; \
-	$(GRADLE) :webservice:bootJar :oxt:buildExtension; \
-	mkdir -p build/dist; \
-	jars=$$(ls webservice/build/libs/webservice-*.jar 2>/dev/null | grep -v -- '-plain.jar$$' || true); \
-	test "$$(printf '%s\n' "$$jars" | grep -c .)" -eq 1; \
-	cp "$$jars" build/dist/application.jar; \
+	$(GRADLE) :webservice:distJar :oxt:buildExtension; \
 	test -f oxt/Odisee/dist/Odisee.oxt; \
 	cp oxt/Odisee/dist/Odisee.oxt build/dist/Odisee.oxt
 
