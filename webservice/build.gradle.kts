@@ -73,8 +73,20 @@ tasks.named<BootRun>("bootRun") {
 
 val odiseeTestHome = layout.buildDirectory.dir("odisee-test-home")
 
+// The image holds build/dist/application.jar (docs/adr/ADR-0007.md). Gradle copies the JAR
+// of this version, because build/libs also keeps the JARs of earlier versions.
+tasks.register<Copy>("distJar") {
+    group = "build"
+    description = "Copy the Spring Boot JAR of this version to build/dist/application.jar."
+    from(tasks.named("bootJar"))
+    into(rootProject.layout.buildDirectory.dir("dist"))
+    rename { "application.jar" }
+}
+
 tasks.named<Test>("test") {
     dependsOn(tasks.named("compileTestGroovy"))
+    // PackagingTest reads the Makefile.
+    inputs.file(rootProject.file("Makefile"))
     systemProperty("ODISEE_HOME", odiseeTestHome.get().asFile.absolutePath)
     // Talks to LibreOffice. Run it with libreOfficeTest.
     exclude("**/GenerationBasisTest.class")
