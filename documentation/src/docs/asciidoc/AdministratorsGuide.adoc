@@ -218,7 +218,7 @@ username endpoint region bucket accessKey secret
 
 `make run` builds the service image and starts Odisee, MinIO, and Keycloak in the pod `odisee26-pod`.
 The image installs headless LibreOffice Writer, Calc, and Impress.
-`make stop` removes the pod and keeps its volumes. `make rm` removes the test containers, and `make clean-images` also removes the images. `make help` lists the targets. The how-to is the comment block in the root `Makefile`.
+`make stop` removes the pod and keeps its volumes. `make rm` removes the test containers, and `make clean-images` also removes the images. After `make stop`, `make clean-volumes` deletes the volumes with all users, buckets, and objects, and the next `make run` imports the Keycloak realm again. `make help` lists the targets. The how-to is the comment block in the root `Makefile`.
 The published image is `ghcr.io/rbe/odisee26`.
 One manifest lists `linux/amd64` and `linux/arm64`.
 There is no `darwin` image.
