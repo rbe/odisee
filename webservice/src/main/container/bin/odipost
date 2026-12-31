@@ -26,6 +26,7 @@ declare tracefile
 declare outputfile
 declare host
 declare port
+declare tls
 declare user
 declare bearer
 declare authtype
@@ -96,7 +97,12 @@ _odipost_do() {
     then
         url="${host}:${port}/odisee/document/generate"
     else
-        url="http://${host}:${port}/odisee/document/generate"
+        url="https://${host}:${port}/odisee/document/generate"
+    fi
+    # Trust the self-signed certificate that entrypoint.sh wrote, for this server only.
+    if [[ "${url}" == https://127.0.0.1:* || "${url}" == https://localhost:* ]] && [ -s "${tls}/cert.pem" ]
+    then
+        curlargs+=(--cacert "${tls}/cert.pem")
     fi
     curlargs+=(-X POST "${url}")
     set +e
@@ -111,8 +117,8 @@ _odipost_usage() {
     echo "       defaults:"
     echo "       --bearer / ODISEE_TOKEN sends Authorization: Bearer <token>"
     echo "       -f uses file from \$ODISEE_HOME/var/request when path does not start with slash"
-    echo "       -h host = 127.0.0.1"
-    echo "       -p port = 8080"
+    echo "       -h host = 127.0.0.1, with https when it names no scheme"
+    echo "       -p port = \$PORT or 8443, and 8080 under OrgMe"
     echo "       -t trace = false"
     echo "       -o outputfile = <requestfile>.bin"
     echo "       -z compress = false"
@@ -123,7 +129,15 @@ _odipost_usage() {
 compress=false
 trace=false
 host=127.0.0.1
-port=8080
+# The address and the certificate of entrypoint.sh. Under OrgMe, the port is always 8080.
+if [ -n "${ORGME_SUBSYSTEM_DIR:-}" ]
+then
+    port=8080
+    tls="${ORGME_SUBSYSTEM_DIR}/tls"
+else
+    port="${PORT:-8443}"
+    tls="${ODISEE_HOME}/var/tls"
+fi
 authtype=bearer
 user=""
 bearer="${ODISEE_TOKEN:-}"
