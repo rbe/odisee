@@ -9,6 +9,7 @@ import org.odisee.api.OdiseeException
 import org.odisee.io.TenantPaths
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
+import org.xml.sax.SAXException
 
 import java.nio.file.Files
 import java.nio.file.Path
@@ -35,6 +36,23 @@ class TemplateCatalogTest extends GroovyTestCase {
         assertEquals(['Header'], json.bookmarks)
         assertEquals(['Tabelle1'], json.tables)
         assertEquals(['1', '2'], json.revisions)
+    }
+
+    void testInventoryNamesEachFieldOnceInTheOrderOfTheDocument() {
+        String content = """<a xmlns:text="t" xmlns:table="b">
+<text:user-field-get text:name="B"/><text:user-field-decl text:name=" A "/><text:user-field-get text:name="B"/>
+<text:bookmark text:name="Point"/><text:bookmark-start text:name="Range"/><text:bookmark-end text:name="Range"/>
+<table:table table:name="T"><table:table table:name="Inner"/></table:table><table:table/></a>"""
+
+        Map inventory = TemplateInventory.read(new ByteArrayInputStream(content.getBytes('UTF-8')))
+
+        assertEquals([userFields: ['B', 'A'], bookmarks: ['Point', 'Range'], tables: ['T', 'Inner']], inventory)
+    }
+
+    void testInventoryRefusesADoctype() {
+        shouldFail(SAXException) {
+            TemplateInventory.read(new ByteArrayInputStream('<!DOCTYPE a [<!ENTITY e "x">]><a>&e;</a>'.getBytes('UTF-8')))
+        }
     }
 
     void testAnotherUsersTemplateIsNotFound() {

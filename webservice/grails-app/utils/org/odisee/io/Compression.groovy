@@ -111,11 +111,7 @@ final class Compression {
      * Reads at most {@code max} bytes. One more byte is an {@link OdiseeException} with the message and the status.
      */
     static byte[] readAtMost(InputStream input, int max, String tooLarge, int httpStatus) {
-        final byte[] bytes = input.readNBytes(max + 1)
-        if (bytes.length > max) {
-            throw new OdiseeException(tooLarge, httpStatus)
-        }
-        bytes
+        new LimitedInputStream(input, max, tooLarge, httpStatus).readAllBytes()
     }
 
 }
