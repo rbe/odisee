@@ -24,7 +24,7 @@ import java.nio.file.Files
 
 /**
  * A real MinIO round trip. {@code :webservice:test} does not run this class.
- * {@code ./gradlew :webservice:minioTest} starts the container first.
+ * {@code make test-minio} starts the container first.
  * The object is not expired or deleted.
  */
 class MinioStoreTest extends GroovyTestCase {
@@ -110,7 +110,7 @@ class MinioStoreTest extends GroovyTestCase {
 
     private static String setting(String name) {
         String value = System.getProperty(name)
-        assertTrue("Missing -D${name}. Run ./gradlew :webservice:minioTest".toString(), value != null && !value.isEmpty())
+        assertTrue("Missing -D${name}. Run make test-minio".toString(), value != null && !value.isEmpty())
         value
     }
 

@@ -267,8 +267,8 @@ Odisee does not create that bucket and does not delete the object.
 An object store outside the pod uses its own endpoint in the same command.
 A bare-metal install passes that host's endpoint to `odictl bucket`.
 
-`./gradlew :webservice:minioTest` starts a throwaway MinIO container, stores one object, and reads it back.
-`./gradlew :webservice:test` does not start MinIO.
+`make test-minio` starts a throwaway MinIO container with HTTPS and a self-signed certificate, stores one object, and reads it back.
+`make test` does not start MinIO.
 
 [[machine-login]]
 === OpenID Connect
