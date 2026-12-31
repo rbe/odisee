@@ -121,22 +121,29 @@ PORT = 8443
 HOST_PORT = 8448
 include gradle/pod-images.properties
 KEYCLOAK_URL = http://127.0.0.1:8080
+KEYCLOAK_REALM_URL = $(KEYCLOAK_URL)/realms/odisee
+KEYCLOAK_ADMIN = admin
+KEYCLOAK_ADMIN_PASSWORD = admin
 MINIO_URL = http://127.0.0.1:9000
-RUN_PREPARE = for image in "$(MINIO_IMAGE)" "$(KEYCLOAK_IMAGE)"; do \
-	podman image exists "$$image" || podman pull --quiet "$$image"; done
+MINIO_REGION = us-east-1
+MINIO_USER = odisee
+MINIO_PASSWORD = odisee-secret
+# RUN_PREPARE pulls the image of each member. RUN_INTERACTIVE=1 starts no member, so it pulls none.
+RUN_PREPARE = [ -n "$(RUN_INTERACTIVE)" ] || $(POD_MEMBERS_CMD) | while read -r _ image; do \
+	podman image exists "$$image" || podman pull --quiet "$$image" || exit 1; done
 RUN_ARGS = -v odisee26-var:/home/odisee/var -v odisee26-etc:/home/odisee/etc \
-	-e ODISEE_KEYCLOAK_ISSUER=$(KEYCLOAK_URL)/realms/odisee \
-	-e ODISEE_KEYCLOAK_ADMIN=admin -e ODISEE_KEYCLOAK_ADMIN_PASSWORD=admin
+	-e ODISEE_KEYCLOAK_ISSUER=$(KEYCLOAK_REALM_URL) \
+	-e ODISEE_KEYCLOAK_ADMIN=$(KEYCLOAK_ADMIN) -e ODISEE_KEYCLOAK_ADMIN_PASSWORD=$(KEYCLOAK_ADMIN_PASSWORD)
 POD_MEMBERS_CMD = printf '%s\n' "minio $(MINIO_IMAGE)" "keycloak $(KEYCLOAK_IMAGE)"
 # POD_MEMBER_PREPARE runs in the shell that starts the member, so it hands the
 # arguments of each member to POD_MEMBER_ARGS as "$$@".
 POD_MEMBER_PREPARE = case "$$name" in \
 	minio) set -- --user 0:0 -v odisee26-minio:/data \
-		-e MINIO_ROOT_USER=odisee -e MINIO_ROOT_PASSWORD=odisee-secret \
+		-e MINIO_ROOT_USER=$(MINIO_USER) -e MINIO_ROOT_PASSWORD=$(MINIO_PASSWORD) \
 		--entrypoint '["minio","server","/data","--address","127.0.0.1:9000","--console-address","127.0.0.1:9001"]' ;; \
 	keycloak) set -- -v odisee26-keycloak:/opt/keycloak/data \
 		-v "$(CURDIR)/webservice/src/main/container/keycloak/odisee-realm.json:/opt/keycloak/data/import/odisee-realm.json:ro,Z" \
-		-e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+		-e KC_BOOTSTRAP_ADMIN_USERNAME=$(KEYCLOAK_ADMIN) -e KC_BOOTSTRAP_ADMIN_PASSWORD=$(KEYCLOAK_ADMIN_PASSWORD) \
 		--entrypoint '["/opt/keycloak/bin/kc.sh","start-dev","--import-realm","--http-host=127.0.0.1","--hostname=$(KEYCLOAK_URL)"]' ;; \
 	esac
 POD_MEMBER_ARGS = "$$@"
@@ -242,19 +249,19 @@ WAIT_IN_POD = podman exec "$(NAME)" curl -fs --retry 60 --retry-delay 2 --retry-
 
 user: ## After run. Run odictl user in the odisee container. USER_NAME defaults to press. Prints the client id and secret
 	@set -eu; \
-	$(call WAIT_IN_POD,Keycloak,$(KEYCLOAK_URL)/realms/odisee); \
+	$(call WAIT_IN_POD,Keycloak,$(KEYCLOAK_REALM_URL)); \
 	podman exec "$(NAME)" odictl user "$(USER_NAME)"
 
 bucket: ## After user. Create the MinIO bucket odisee and name it in etc/buckets for USER_NAME
 	@set -eu; \
 	$(call WAIT_IN_POD,MinIO,$(MINIO_URL)/minio/health/live); \
-	s3="podman exec $(NAME) curl -sS -o /dev/null --aws-sigv4 aws:amz:us-east-1:s3 --user odisee:odisee-secret"; \
+	s3="podman exec $(NAME) curl -sS -o /dev/null --aws-sigv4 aws:amz:$(MINIO_REGION):s3 --user $(MINIO_USER):$(MINIO_PASSWORD)"; \
 	$$s3 -f -I $(MINIO_URL)/odisee 2>/dev/null || $$s3 -f -X PUT $(MINIO_URL)/odisee; \
-	podman exec "$(NAME)" odictl bucket "$(USER_NAME)" $(MINIO_URL) us-east-1 odisee odisee odisee-secret
+	podman exec "$(NAME)" odictl bucket "$(USER_NAME)" $(MINIO_URL) $(MINIO_REGION) odisee $(MINIO_USER) $(MINIO_PASSWORD)
 
 token: ## After user. Request a client-credentials token. Set CLIENT_ID and CLIENT_SECRET
 	$(if $(and $(CLIENT_ID),$(CLIENT_SECRET)),,$(error CLIENT_ID and CLIENT_SECRET are required))
-	@podman exec "$(NAME)" curl -s -X POST $(KEYCLOAK_URL)/realms/odisee/protocol/openid-connect/token \
+	@podman exec "$(NAME)" curl -s -X POST $(KEYCLOAK_REALM_URL)/protocol/openid-connect/token \
 		-d grant_type=client_credentials \
 		-d "client_id=$${CLIENT_ID}" \
 		-d "client_secret=$${CLIENT_SECRET}"

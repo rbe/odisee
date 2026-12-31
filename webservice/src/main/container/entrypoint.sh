@@ -23,23 +23,24 @@ odisee_tls_files() {
     fi
     (umask 077 && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 825 \
         -subj "/CN=localhost" -addext "subjectAltName=IP:127.0.0.1,DNS:localhost" \
-        -keyout "${tls}/key.pem" -out "${tls}/cert.pem" 2>/dev/null) || return 1
+        -keyout "${tls}/key.pem" -out "${tls}/cert.pem" 2>/dev/null) \
+        || { echo "Odisee cannot write the certificate in ${tls}" >&2; exit 1; }
     chmod 644 "${tls}/cert.pem"
     echo "Self-signed certificate ${tls}/cert.pem"
 }
 
 odisee_https() {
-    local tls="${ODISEE_HOME}/var/tls"
+    # Under OrgMe, SubsystemListener of the application sets the port and the certificate.
     if [ -n "${ORGME_SUBSYSTEM_DIR:-}" ]; then
-        tls="${ORGME_SUBSYSTEM_DIR}/tls"
-    elif [ -n "${SERVER_SSL_CERTIFICATE:-}${SERVER_SSL_KEY_STORE:-}" ]; then
-        export SERVER_PORT="${PORT:-8443}" SERVER_SSL_ENABLED=true
+        odisee_tls_files "${ORGME_SUBSYSTEM_DIR}/tls"
         return 0
-    else
-        export SERVER_PORT="${PORT:-8443}"
     fi
-    odisee_tls_files "${tls}" || { echo "Odisee cannot write the certificate in ${tls}" >&2; exit 1; }
-    export SERVER_SSL_ENABLED=true
+    export SERVER_PORT="${PORT:-8443}" SERVER_SSL_ENABLED=true
+    if [ -n "${SERVER_SSL_CERTIFICATE:-}${SERVER_SSL_KEY_STORE:-}" ]; then
+        return 0
+    fi
+    local tls="${ODISEE_HOME}/var/tls"
+    odisee_tls_files "${tls}"
     export SERVER_SSL_CERTIFICATE="file:${tls}/cert.pem"
     export SERVER_SSL_CERTIFICATE_PRIVATE_KEY="file:${tls}/key.pem"
 }

@@ -38,7 +38,7 @@ final class Compression {
     }
 
     static byte[] readLimited(InputStream input, int maxCompressed, int maxPlain) {
-        final byte[] raw = readAtMost(input, maxCompressed, 'Compressed request')
+        final byte[] raw = readAtMost(input, maxCompressed, "Compressed request exceeds ${maxCompressed} bytes", OdiseeException.BAD_REQUEST)
         if (!isGzip(raw)) {
             // The bytes are the body. A second copy is not needed.
             if (raw.length > maxPlain) {
@@ -49,7 +49,7 @@ final class Compression {
         InputStream plain = null
         try {
             plain = decompress(new ByteArrayInputStream(raw))
-            return readAtMost(plain, maxPlain, 'Request body')
+            return readAtMost(plain, maxPlain, "Request body exceeds ${maxPlain} bytes", OdiseeException.BAD_REQUEST)
         } catch (ZipException e) {
             throw new OdiseeException('Compressed request is not valid gzip', OdiseeException.BAD_REQUEST)
         } finally {
@@ -107,19 +107,15 @@ final class Compression {
         }
     }
 
-    private static byte[] readAtMost(InputStream input, int max, String label) {
-        final ByteArrayOutputStream out = new ByteArrayOutputStream()
-        final byte[] buffer = new byte[8192]
-        int total = 0
-        int read
-        while ((read = input.read(buffer)) >= 0) {
-            total += read
-            if (total > max) {
-                throw new OdiseeException("${label} exceeds ${max} bytes", OdiseeException.BAD_REQUEST)
-            }
-            out.write(buffer, 0, read)
+    /**
+     * Reads at most {@code max} bytes. One more byte is an {@link OdiseeException} with the message and the status.
+     */
+    static byte[] readAtMost(InputStream input, int max, String tooLarge, int httpStatus) {
+        final byte[] bytes = input.readNBytes(max + 1)
+        if (bytes.length > max) {
+            throw new OdiseeException(tooLarge, httpStatus)
         }
-        out.toByteArray()
+        bytes
     }
 
 }

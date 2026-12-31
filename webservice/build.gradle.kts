@@ -132,13 +132,13 @@ val readyFunctions = """
     port_open() {
         bash -c "echo >/dev/tcp/127.0.0.1/${'$'}1" 2>/dev/null
     }
-    # http_ok URL PORT: curl or python3 asks the URL. Without both, an open port counts.
-    # Both accept the self-signed certificate of the odisee image.
-    http_ok() {
+    # https_ok URL PORT CERT: curl or python3 asks the HTTPS URL and trusts only the
+    # certificate CERT. Without both, an open port counts.
+    https_ok() {
         if command -v curl >/dev/null 2>&1; then
-            curl -fsSk "${'$'}1" >/dev/null 2>&1
+            curl -fsS --cacert "${'$'}3" "${'$'}1" >/dev/null 2>&1
         elif command -v python3 >/dev/null 2>&1; then
-            python3 -c 'import ssl, sys, urllib.request; urllib.request.urlopen(sys.argv[1], timeout=2, context=ssl._create_unverified_context())' "${'$'}1" 2>/dev/null
+            python3 -c 'import ssl, sys, urllib.request; urllib.request.urlopen(sys.argv[1], timeout=2, context=ssl.create_default_context(cafile=sys.argv[2]))' "${'$'}1" "${'$'}3" 2>/dev/null
         else
             port_open "${'$'}2"
         fi
@@ -213,23 +213,39 @@ val podImages = Properties().apply {
 val minioImage: String = podImages.getProperty("MINIO_IMAGE")
 val keycloakImage: String = podImages.getProperty("KEYCLOAK_IMAGE")
 
+// startMinio writes a new self-signed certificate here. MinIO reads public.crt and private.key.
+// minioTest trusts only the certificate in trust.p12.
+val minioTls = layout.buildDirectory.dir("minio-tls").get().asFile
+val minioEndpoint = "https://127.0.0.1:9000"
+val minioTrustPassword = "odisee-test"
+
 tasks.register<Exec>("startMinio") {
     group = "Odisee"
-    description = "Run MinIO in Podman on 127.0.0.1:9000 for minioTest"
+    description = "Run MinIO in Podman on https://127.0.0.1:9000 for minioTest"
+    val tls = shellQuote(minioTls.absolutePath)
     commandLine(
         startAndWait(
             start = """
                 $podmanBin rm -f odisee-minio-test >/dev/null 2>&1 || true
-                $podmanBin run -d --name odisee-minio-test \
+                rm -rf $tls
+                mkdir -p $tls
+                openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 2 \
+                    -subj /CN=localhost -addext subjectAltName=IP:127.0.0.1,DNS:localhost \
+                    -keyout $tls/private.key -out $tls/public.crt
+                keytool -importcert -noprompt -alias minio -file $tls/public.crt \
+                    -keystore $tls/trust.p12 -storetype PKCS12 -storepass $minioTrustPassword
+                # The user minio of the image cannot read the key of the host user, so MinIO runs as root.
+                $podmanBin run -d --name odisee-minio-test --user 0:0 \
                     -p 127.0.0.1:9000:9000 \
+                    -v $tls:/certs:ro \
                     -e MINIO_ROOT_USER=odisee \
                     -e MINIO_ROOT_PASSWORD=odisee-secret \
                     $minioImage \
-                    server /tmp/minio --console-address :9001
+                    server /tmp/minio --certs-dir /certs --console-address :9001
             """,
-            ready = "http_ok http://127.0.0.1:9000/minio/health/live 9000",
+            ready = "https_ok $minioEndpoint/minio/health/live 9000 $tls/public.crt",
             seconds = 60,
-            failure = "MinIO did not open http://127.0.0.1:9000/minio/health/live",
+            failure = "MinIO did not open $minioEndpoint/minio/health/live",
             diagnosis = listOf("$podmanBin logs odisee-minio-test"),
         ),
     )
@@ -244,7 +260,10 @@ tasks.register<Test>("minioTest") {
     classpath = testSourceSet.runtimeClasspath
     include("**/MinioStoreTest.class")
     systemProperty("ODISEE_HOME", odiseeTestHome.get().asFile.absolutePath)
-    systemProperty("odisee.minio.endpoint", "http://127.0.0.1:9000")
+    systemProperty("odisee.minio.endpoint", minioEndpoint)
+    systemProperty("javax.net.ssl.trustStore", minioTls.resolve("trust.p12").absolutePath)
+    systemProperty("javax.net.ssl.trustStorePassword", minioTrustPassword)
+    systemProperty("javax.net.ssl.trustStoreType", "PKCS12")
     systemProperty("odisee.minio.region", "us-east-1")
     systemProperty("odisee.minio.bucket", "odisee")
     systemProperty("odisee.minio.accessKey", "odisee")
@@ -272,25 +291,21 @@ tasks.register<Test>("libreOfficeTest") {
     }
 }
 
-fun odiseeContainerCommand(action: String, images: List<String> = emptyList()): List<String> {
-    val script = rootProject.file("gradle/odisee-containers.sh").absolutePath
-    return listOf("bash", script, action, podmanExecutable) + images
-}
-
 tasks.register<Exec>("removeOdiseeContainers") {
     group = "Odisee"
     description = "Remove the test containers odisee-lo-test and odisee-minio-test. A missing container is success."
-    commandLine = odiseeContainerCommand("rm")
+    commandLine(podmanExecutable, "rm", "-f", "--ignore", "odisee-lo-test", "odisee-minio-test")
 }
 
 tasks.register<Exec>("cleanOdiseeImages") {
     group = "Odisee"
     description = "Remove the LibreOffice test image, its stage image, and the MinIO and Keycloak images. A missing image is success."
     dependsOn("removeOdiseeContainers")
-    commandLine = odiseeContainerCommand("images", listOf(
+    commandLine(
+        podmanExecutable, "rmi", "--ignore",
         "odisee-libreoffice-test:local",
         "odisee-office:local",
         minioImage,
         keycloakImage,
-    ))
+    )
 }

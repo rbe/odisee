@@ -7,6 +7,7 @@ import groovy.test.GroovyTestCase
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.util.concurrent.TimeUnit
 
 /** make demo-data: the invoice templates that OrgMe fills. */
 class DemoDataTest extends GroovyTestCase {
@@ -76,14 +77,10 @@ class DemoDataTest extends GroovyTestCase {
     }
 
     private int writeDemoData() {
-        Process script = new ProcessBuilder('sh', scriptFile().toString(), demo.toString())
+        Process script = new ProcessBuilder('sh', Paths.get('src/test/demo/demo-data.sh').toAbsolutePath().toString(), demo.toString())
                 .redirectErrorStream(true).start()
         script.inputStream.text
-        script.waitFor()
-    }
-
-    private static Path scriptFile() {
-        List<Path> places = [Paths.get('src/test/demo/demo-data.sh'), Paths.get('webservice/src/test/demo/demo-data.sh')]
-        places.find { Files.exists(it) }.toAbsolutePath()
+        assertTrue(script.waitFor(30, TimeUnit.SECONDS))
+        script.exitValue()
     }
 }
