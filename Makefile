@@ -48,7 +48,9 @@
 # make rm removes the test containers.
 # make clean-images removes them and the images that the test targets and make run pulled or built
 # for them. Run make stop first.
-# A missing container or image is success. Other images on the machine stay.
+# make clean-volumes deletes the four volumes of make run, with all users, buckets, and objects in them.
+# The next make run starts from the files of the image and imports the Keycloak realm again. Run make stop first.
+# A missing container, image, or volume is success. Other images on the machine stay.
 #
 # setup:
 # make setup resolves Gradle dependencies. Gradle runs in Podman with JDK 21 (tools/Containerfile).
@@ -199,7 +201,7 @@ TOOL_RUN_ARGS = --network none
 PHP_RUN = $(TOOL_RUN) $(PHP_IMAGE)
 endif
 
-.PHONY: ensure-podman user bucket token test-office test-minio test-java test-php pull rm clean-images
+.PHONY: ensure-podman user bucket token test-office test-minio test-java test-php pull rm clean-images clean-volumes
 
 # Podman must be on PATH. In CI, a runner without containers.conf gets one that works without systemd.
 # On a laptop this target writes no file, so it keeps the Podman settings of the user.
@@ -281,6 +283,13 @@ clean-images: ## After stop. Remove the test containers, the test images, and th
 
 _clean-images:
 	$(GRADLE_PODMAN) :webservice:cleanOdiseeImages
+
+clean-volumes: ## After stop. Delete the volumes of make run, with all users, buckets, and objects in them
+	@set -eu; \
+	if podman pod exists "$(POD)"; then printf '%s\n' "The pod $(POD) uses the volumes. Run make stop first." >&2; exit 1; fi; \
+	for volume in odisee26-var odisee26-etc odisee26-minio odisee26-keycloak; do \
+		if podman volume exists "$$volume"; then podman volume rm "$$volume"; fi; \
+	done
 
 # make contract-check checks shared/openapi.json against the OrgMe subsystem contract
 # (rule 10 of rbe/orgme-contract). npm installs the package @rbe/orgme-contract
