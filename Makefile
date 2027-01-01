@@ -71,7 +71,7 @@ OWNER ?= rbe
 # own path, so a path in a test is the same path on the host.
 JDK_IMAGE ?= docker.io/library/eclipse-temurin:21-jdk
 # jvm.mk would default GRADLE_VERSION to another version. This project uses the wrapper version below.
-GRADLE_VERSION ?= 8.14.5
+GRADLE_VERSION ?= 9.9.4
 # GRADLE_IMAGE is the stock Gradle image of make wrapper. Its JDK is 21, as JDK_IMAGE is.
 GRADLE_IMAGE ?= docker.io/library/gradle:$(GRADLE_VERSION)-jdk21
 # GRADLE_RUN of jvm.mk builds the podman run line: the network, the Maven mirror,

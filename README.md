@@ -7,7 +7,7 @@ Make Your Documents Smile.
 
 Run `make help` for the local stack, the tests, and a GitHub image.
 
-JDK 21, Gradle 8.14.5, and Grails 7.2.4. LibreOffice UNO is `org.libreoffice:libreoffice` 26.2.2 from Maven Central (the current 26.2 still line published there).
+JDK 21, Gradle 9.9.4, and Grails 8.1.1. LibreOffice UNO is `org.libreoffice:libreoffice` 26.2.2 from Maven Central (the current 26.2 still line published there).
 
 `make build` writes `build/dist/application.jar` (the Spring Boot JAR of the service) and `build/dist/Odisee.oxt` (the LibreOffice extension). The image holds these tested files. `make docs` renders the HTML documentation into `build/docs`. `make test-php` checks the PHP client. This build does not compile the Oracle and VB.NET clients.
 
