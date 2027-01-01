@@ -1,0 +1,38 @@
+---
+id: H-2027-01-01-gradle-9-grails-8
+title: Build with Gradle 9.9.4 and run on Grails 8.1.1
+adrs: [ADR-0007]
+skills: [r-component-upgrade, r-plan, r-develop, r-jvm, r-review, r-security, r-privacy, r-ux-ui-design, r-api-design, r-observability, r-performance]
+roadmap: []
+proposals: []
+---
+
+# Build with Gradle 9.9.4 and run on Grails 8.1.1
+
+## Plan
+
+The build runs on Gradle 9.9.4 (from 8.14.5) and the service runs on Grails 8.1.1 (from 7.2.4), and every route answers as before. Out of scope: JDK 25, the lint tools, and the container images, which follow in their own pull requests.
+
+The owner asked on 2027-01-01 for the latest LTS releases of Java, Gradle, and the rest. Gradle and Grails publish no LTS line, so the target is the latest stable release of each.
+
+The two components change in one slice, because neither step works alone. The Grails 7.2.5 plugin fails on Gradle 9.9.4 (`groovyOptions.configurationScriptFile is final`), and the Grails 8 plugins need Gradle 9.7 or later. Java 25 needs Gradle 9.1 or later to run Gradle, so this slice comes first.
+
+Breaking changes between the versions that this project uses:
+- Spring Boot 3.5 becomes 4.1, Spring Security 6 becomes 7, and Tomcat 10.1 becomes 11.
+- Groovy 4 becomes 5. A property read `map.properties` on a map now finds the getter and not the entry.
+- The starter `spring-boot-starter-oauth2-resource-server` is now `spring-boot-starter-security-oauth2-resource-server`.
+- Gradle 9 deprecates `val name: String by project` in the Kotlin DSL.
+
+- size: normal, because it is a major version step of two components and touches 10 files.
+- boundary: the build files and `Makefile` name the versions, and no class of the service changes.
+
+## Develop
+
+`r-jvm`: the language skill for the Gradle and Groovy files. `GRADLE_VERSION` in `Makefile`, the wrapper, `grailsVersion`, and the plugin version moved. The checksum of `gradle-wrapper.jar` equals the one that services.gradle.org publishes. `webservice/build.gradle.kts` uses the new name of the starter and reads the two version properties with `property()`. Two tests read the key `properties` of a JSON map with `get`, because of Groovy 5; what they expect did not change.
+Failed: Gradle 9.9.4 with Grails 7.2.5, because `compileGroovy` of the Grails 7 plugin changes a final property.
+Decided: Grails 8.1.1 although the request names no library, because Gradle 9 and so Java 25 need it. If wrong: the service runs on a new major version of Spring Boot that the owner did not expect.
+`gradlew.bat` is not added, because the repository does not hold it.
+
+## Review
+
+Not invoked yet.

@@ -3,15 +3,15 @@ import org.gradle.api.tasks.SourceSetContainer
 import org.springframework.boot.gradle.tasks.run.BootRun
 
 plugins {
-    id("org.apache.grails.gradle.grails-web") version "7.2.4"
+    id("org.apache.grails.gradle.grails-web") version "8.1.1"
 }
 
 apply(from = rootProject.file("gradle/podman-executable.gradle.kts"))
 
 val podmanExecutable = extra["podmanExecutable"] as String
 
-val grailsVersion: String by project
-val libreOfficeVersion: String by project
+val grailsVersion = property("grailsVersion") as String
+val libreOfficeVersion = property("libreOfficeVersion") as String
 
 group = rootProject.group
 version = rootProject.version
@@ -43,7 +43,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-logging")
     implementation("org.springframework.boot:spring-boot-starter-tomcat")
     implementation("org.springframework.boot:spring-boot-starter-security")
-    implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
+    implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-autoconfigure")
     implementation("org.apache.groovy:groovy-dateutil")
     implementation("org.apache.groovy:groovy-xml")

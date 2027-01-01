@@ -243,7 +243,7 @@ class RequestSchemaTest extends GroovyTestCase {
         assertNotNull(stream)
         Map schema = (Map) new JsonSlurper().parseText(stream.getText('UTF-8'))
         assertEquals(Boolean.FALSE, schema.additionalProperties)
-        Map props = (Map) schema.properties
+        Map props = (Map) schema.get('properties')
         Map delivery = (Map) props.delivery
         assertNotNull(delivery)
         assertEquals('string', delivery.type)

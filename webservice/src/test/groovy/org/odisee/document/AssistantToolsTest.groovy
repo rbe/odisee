@@ -37,10 +37,10 @@ class AssistantToolsTest extends GroovyTestCase {
             Set<String> arguments = (operation.parameters ?: [])*.name as Set
             if (tool.method == 'POST') {
                 Map body = contract.components.schemas.TemplateValues as Map
-                arguments.addAll(body.properties.keySet())
-                assertEquals(body.properties.format.enum, tool.input.properties.format.enum)
+                arguments.addAll(body.get('properties').keySet())
+                assertEquals(body.get('properties').format.enum, tool.input.get('properties').format.enum)
             }
-            assertEquals(tool.name, arguments, tool.input.properties.keySet())
+            assertEquals(tool.name, arguments, tool.input.get('properties').keySet())
             assertFalse(tool.input.additionalProperties)
         }
         assertEquals(['read', 'read', 'write', 'read'], tools*.kind)
