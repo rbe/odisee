@@ -13,7 +13,7 @@ jaxbRuntime = "4.0.6"
 junit = "4.13.2"
 pdfbox = "3.0.8"
 slf4j = "2.0.17"
-spotless = "8.11.0"
+spotless = "8.12.0"
 xjc = "1.9.1"
 
 [libraries]
