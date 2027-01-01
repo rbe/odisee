@@ -57,7 +57,7 @@ The image serves HTTPS only, on port 8443 inside and `https://127.0.0.1:8448/odi
 
 Inside OrgMe, the assistant can list the templates and make a document from one. This works only after you turn on the switch „Werkzeuge von odisee26“ in OrgMe under Einstellungen (ADR-2026-12-30-znp).
 
-`make demo-data` copies two invoice templates of `webservice/src/test/demo` to `build/demo`, for a test without your own data. `make demo-data` of `rbe/finanzdesk` calls it for the demo data of OrgMe. The templates use the field names that OrgMe sends.
+`make demo-data` copies two invoice templates of `webservice/src/test/demo` to `build/demo`, for a test without your own data. `make demo-data` of `rbe/orgme` calls it for the demo data of OrgMe. The templates use the field names that OrgMe sends.
 
 ## Documentation
 
