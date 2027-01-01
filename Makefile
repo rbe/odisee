@@ -71,6 +71,10 @@ OWNER ?= rbe
 # make, git, and the podman client). GRADLE_TOOL_IMAGE names it. The work tree is mounted at its
 # own path, so a path in a test is the same path on the host.
 JDK_IMAGE ?= docker.io/library/eclipse-temurin:25-jdk
+# The label puts the name of the repository into the checksum of the tool image. CI names its cache
+# with that checksum, and the cached image carries the repository name in its tag. Without the label,
+# a renamed repository loads an image whose tag it does not look for.
+TOOL_IMAGE_BUILD_ARGS = $(TOOL_IMAGE_DEFAULT_ARGS) --label org.opencontainers.image.source=https://github.com/$(PACKAGE)
 # jvm.mk would default GRADLE_VERSION to another version. This project uses the wrapper version below.
 GRADLE_VERSION ?= 9.9.4
 # GRADLE_IMAGE is the stock Gradle image of make wrapper. Its JDK is 25, as JDK_IMAGE is.
