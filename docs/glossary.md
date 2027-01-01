@@ -35,7 +35,7 @@ Each row is one term that the user and the agents use for one thing. `r-record` 
 | Podman | The only container engine of this project; every Make target runs its tools in a Podman container. | `none` |
 | pre-push hook | The Git hook that `make git-hooks` installs; it refuses a push unless `make gates` passed on the same files. | `.claude/skills/r-project-setup/contract.mk` |
 | publish | The CI job `publish-container`, which pushes the image to `ghcr.io/rbe/odisee`. | `.github/workflows/ci.yml` |
-| RalfSkills | The skill collection in `.claude/skills/` that the package tool APM (`apm.yml`) installs from `rbe/ralfskills`, with the shared Make files. | `apm.yml` |
+| Regelwerk | The skill collection in `.claude/skills/` that the package tool APM (`apm.yml`) installs from `rbe/Regelwerk`, with the shared Make files. | `apm.yml` |
 | replica | One of several Odisee services that share one `ODISEE_HOME` directory. | `none` |
 | request | The XML or JSON body that names a template, the instructions, and the output format. | `webservice/src/main/resources/xml/v2/request.xsd` |
 | revision | One numbered version of a template, stored as `rev/{n}.ott`; `LATEST` selects the highest number. | `webservice/src/main/groovy/org/odisee/document/TemplateLocator.groovy` |

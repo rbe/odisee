@@ -1,6 +1,6 @@
 # Odisee frontend. This file is the how-to. `make` and `make help` list every target.
 # Run make from the repository root. .claude/skills/r-github-pipeline/sdlc.mk is the shared pipeline makefile.
-# APM installs it from rbe/ralfskills (apm.yml, apm.lock.yaml).
+# APM installs it from rbe/Regelwerk (apm.yml, apm.lock.yaml).
 # The Makefile is the interface. A laptop and CI run the same targets.
 # Podman is the only container engine.
 #
