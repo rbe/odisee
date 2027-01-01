@@ -2,11 +2,13 @@ package org.odisee.security
 
 // id: ADR-0003
 
+import com.nimbusds.jose.JOSEObjectType
 import groovy.test.GroovyTestCase
 import org.odisee.document.PathTree
 import org.odisee.io.OdiseePath
 import org.odisee.io.TenantPaths
 import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.security.oauth2.jwt.JwtException
 
 import java.nio.file.Files
 import java.time.Instant
@@ -141,6 +143,22 @@ class OidcTokenTest extends GroovyTestCase {
 
             assertEquals('press', OidcToken.user(jwt))
             assertEquals('bob', jwt.getClaimAsString('preferred_username'))
+        } finally {
+            fake.stop()
+            Files.deleteIfExists(OidcFile.location())
+        }
+    }
+
+    void testDecoderRejectsATokenOfAnotherType() {
+        FakeMachineToken fake = FakeMachineToken.start()
+        try {
+            fake.writeBinding()
+            TenantPaths.createDirectories('press')
+            MachineJwtDecoder decoder = new MachineJwtDecoder()
+            assertEquals('press', decoder.decode(fake.sign([azp: 'press'], null)).getClaimAsString('azp'))
+            shouldFail(JwtException) {
+                decoder.decode(fake.sign([azp: 'press'], new JOSEObjectType('logout+jwt')))
+            }
         } finally {
             fake.stop()
             Files.deleteIfExists(OidcFile.location())

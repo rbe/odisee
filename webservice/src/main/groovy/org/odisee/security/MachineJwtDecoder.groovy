@@ -21,6 +21,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.security.oauth2.jwt.JwtException
 import org.springframework.security.oauth2.jwt.JwtIssuerValidator
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator
+import org.springframework.security.oauth2.jwt.JwtTypeValidator
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder
 import org.springframework.web.client.RestTemplate
 
@@ -61,6 +62,8 @@ final class MachineJwtDecoder implements JwtDecoder {
                 .restOperations(new RestTemplate(factory))
                 .build()
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<Jwt>(
+                // Another token type of the same issuer, such as a logout token, is no login.
+                JwtTypeValidator.jwt(),
                 new JwtTimestampValidator(),
                 new JwtIssuerValidator(record.issuer),
                 audience(record.audience)

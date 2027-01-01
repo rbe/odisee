@@ -67,7 +67,7 @@ final class FakeMachineToken {
      * Claims in {@code extra} are copied onto the token.
      * {@code iss} defaults to this server. {@code aud} defaults to {@code odisee}.
      */
-    String sign(Map<String, Object> extra = [:]) {
+    String sign(Map<String, Object> extra = [:], JOSEObjectType type = JOSEObjectType.JWT) {
         String iss = extra.containsKey('iss') ? extra.iss.toString() : issuer
         List<String> audience
         if (!extra.containsKey('aud')) {
@@ -91,7 +91,7 @@ final class FakeMachineToken {
             claims.claim(claim, value)
         }
         SignedJWT jwt = new SignedJWT(
-                new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.keyID).type(JOSEObjectType.JWT).build(),
+                new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.keyID).type(type).build(),
                 claims.build()
         )
         jwt.sign(new RSASSASigner(key))

@@ -22,9 +22,6 @@ spring:
     unique-names: true
   main:
     banner-mode: "off"
-  groovy:
-    template:
-      check-template-location: false
   devtools:
     restart:
       additional-exclude:
