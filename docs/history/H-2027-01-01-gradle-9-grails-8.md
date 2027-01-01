@@ -39,4 +39,18 @@ Decided: keep three new defaults of Grails 8 and Spring 7. The header `X-HTTP-Me
 
 ## Review
 
-Not invoked yet.
+CI ran the six gates on commit 6e98861 and all passed, `integration` with LibreOffice included. Locally `editorconfig`, `format`, `lint`, `test`, and `coverage` passed, and `integration` did not run, because the cloud container skips container gates. `make test` skips 1 test, `OfficeProcessTest.shouldStartOfficeProcess`, as before. The gates passed on the old versions first.
+- security: no secret in the diff, listener unchanged, input bounds unchanged. Finding, fixed: a token of the type `logout+jwt` was HTTP 401 before and became a login with Spring Security 7.
+- privacy: no personal data.
+- ux-ui-design: no screen.
+- api-design: no route, body, or documented status changes. 24 requests to the old and the new JAR gave the same status and body, except an upload with the content type of a form, which got HTTP 400 and now gets HTTP 401.
+- observability: the log lines and the levels stay.
+- performance: no claim. Nobody measured the speed.
+- method rule, names, pattern: kept.
+- Findings of the review, all fixed: the token type, its missing test, the unused key `spring.groovy.template`, and the changed defaults that the plan did not name.
+- Left alone: Gradle 9.9.4 warns that plugins use features that Gradle 10 removes.
+- Not run: the final stage of the service image and `make run`. No CI job before `publish-container` builds that stage.
+- plan: proven: the build runs on Gradle 9.9.4, by CI run 53128511919.
+- plan: proven: the service runs on Grails 8.1.1, by the start of the JAR and by `make integration` in the same run.
+- plan: proven: each documented route answers with the same status and body, by the comparison of the two JARs and by `make integration`.
+- regression: `testDecoderRejectsATokenOfAnotherType` failed on Spring Security 7 without the check.
