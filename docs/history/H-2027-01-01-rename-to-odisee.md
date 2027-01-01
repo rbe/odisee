@@ -17,6 +17,8 @@ The program answers `odisee` as its name, and the image, the package, the local 
 - Start condition: nothing merges before rbe/orgme-contract has a tag with the new names. `CONTRACT_REF` moves to that tag in this change.
 - Decided: the volumes keep the names `odisee26-var`, `odisee26-etc`, `odisee26-minio`, and `odisee26-keycloak`, because the request allows it and no data moves. If wrong: only the old name stays visible in `podman volume ls`.
 - Declined: a command that copies the volumes, because it adds a step that can fail and gives no function.
+- Question: may ADR-0004 and `shared/openapi.json` name `odisee`, and may this merge after the tag of rbe/orgme-contract? The owner chose the option "Approve, merge after the tag" on 2027-01-01.
+- rule change: ADR-0004: "Approve, merge after the tag", 2027-01-01.
 - size: normal, because 14 files change and the name in `/health` is a public interface.
 - boundary: the Makefile owns the names of the image, the pod, and the volumes, `SubsystemHealth` owns the program name, and `demo-data.sh` writes only its two own folders.
 - security: no new listener, no secret, no new input. A new command removes only the pod `odisee26-pod`.
@@ -33,6 +35,7 @@ The name changed in the Makefile, `apm.yml`, the image label, `SubsystemHealth`,
 - Found: the names of the volumes are fixed text and do not come from the address of `origin`, but the names of the pod and the container do. With the new address and the old pod still up, `make run` of the former Makefile failed with `address already in use`. Podman showed this with a stand-in image.
 - Decided: `make run` and `make stop` also remove the pod `odisee26-pod`, and `make clean-volumes` refuses while either pod exists, because the old pod holds the same port and volumes. If wrong: a person who wants both pods at once must use another port and other volumes, which the former Makefile did not allow either.
 - Shown with a stand-in image in Podman: two files written under the old pod were readable after `make run` under the new name, and `make clean-volumes` refused while a pod existed and deleted only after `make stop`.
+- `CONTRACT_REF` is v0.19.0, the tag of rbe/orgme-contract whose rule 8 names `odisee` on port 8080. `make contract-check` passed against it.
 - Missed check: the first CI run of this branch failed in `setup`. The Actions cache of the tool image is named by a checksum without the repository name, so CI loaded `localhost/odisee26-tools` and looked for `localhost/odisee-tools`. Each run after the rename on GitHub meets this, also on `master`. `TOOL_IMAGE_BUILD_ARGS` now puts the repository name into the checksum.
 
 ## Review

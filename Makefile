@@ -311,7 +311,7 @@ clean-volumes: ## After stop. Delete the volumes of make run, with all users, bu
 # at CONTRACT_REF into build/contract. Node runs in Podman.
 # With TOOLS=host, node, npm, and git of the host run.
 NODE_IMAGE ?= docker.io/library/node:24
-CONTRACT_REF ?= v0.14.0
+CONTRACT_REF ?= v0.19.0
 CONTRACT_CHECK = set -eu; rm -rf build/contract; mkdir -p build/contract; cd build/contract; \
 	echo "{}" > package.json; \
 	npm install --no-audit --no-fund --silent "github:rbe/orgme-contract\#$(CONTRACT_REF)"; \
