@@ -42,12 +42,13 @@ The name changed in the Makefile, `apm.yml`, the image label, `SubsystemHealth`,
 
 ## Review
 
-- Gates: `editorconfig`, `format`, `lint`, `test`, and `coverage` passed. `integration` did not run here because it starts containers. CI runs it. Skipped tests: 1, `OfficeProcessTest`, which needs an installed LibreOffice and proves no rule of this change.
+- Gates: `editorconfig`, `format`, `lint`, `test`, and `coverage` passed. `integration` did not run here because it starts containers. CI runs it. Skipped tests: 1, `OfficeProcessTest`, which carries `@Ignore` without a reason since before this change and proves no rule of it.
 - security: no secret, no new listener, no new input. The one new command removes the pod that the plan names.
 - privacy: does not apply, because the change handles no personal data.
 - ux-ui-design: does not apply, because the change has no screen.
 - api-design: `GET /health` and `shared/openapi.json` changed together. The finding that no test compared them is fixed: `testHealthAnswersTheNameAndContractOfTheOpenApiFile`.
 - observability: the finding that a failed removal of the former pod was silent is fixed. The target prints one line, and a failure stops it.
+- Fixed: Gradle did not count `shared/openapi.json` as an input of the unit tests, so an edit of only that file could skip the new test.
 - performance: does not apply, because no data is read in a new way.
 - Fixed: the local names came from the address of `origin`, so a clone with the former address kept the old names. `NAME` is fixed now.
 - plan: proven: the program answers `odisee`, `SubsystemContractTest`.
