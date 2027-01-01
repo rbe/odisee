@@ -362,15 +362,14 @@ public class OfficeConnectionPoolTest {
     assertEquals(2, factory.waiting());
 
     Thread releaser =
-        new Thread(
-            () -> {
-              try {
-                Thread.sleep(120);
-                factory.repositConnection(held);
-              } catch (Exception failure) {
-                throw new IllegalStateException("The releaser thread failed", failure);
-              }
-            });
+        new Thread(() -> {
+          try {
+            Thread.sleep(120);
+            factory.repositConnection(held);
+          } catch (Exception failure) {
+            throw new IllegalStateException("The releaser thread failed", failure);
+          }
+        });
     releaser.setDaemon(true);
     long startNanos = System.nanoTime();
     releaser.start();

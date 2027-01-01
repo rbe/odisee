@@ -1,4 +1,4 @@
-ARG JDK_IMAGE=docker.io/library/eclipse-temurin:21-jdk
+ARG JDK_IMAGE=docker.io/library/eclipse-temurin:25-jdk
 FROM ${JDK_IMAGE}
 # make and git for the build, procps for the OdictlTest debug-shell tests.
 # openssl writes the certificate of the MinIO test container.

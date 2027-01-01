@@ -40,15 +40,14 @@ public class ExtensionArchiveTest {
     try (var paths = Files.walk(ext)) {
       paths
           .filter(Files::isRegularFile)
-          .forEach(
-              path -> {
-                final String name = ext.relativize(path).toString().replace('\\', '/');
-                try {
-                  expected.put(name, Files.readAllBytes(path));
-                } catch (Exception e) {
-                  throw new RuntimeException(e);
-                }
-              });
+          .forEach(path -> {
+            final String name = ext.relativize(path).toString().replace('\\', '/');
+            try {
+              expected.put(name, Files.readAllBytes(path));
+            } catch (Exception e) {
+              throw new RuntimeException(e);
+            }
+          });
     }
     expected.put("META-INF/manifest.xml", entries.get("META-INF/manifest.xml"));
     expected.put("description.xml", entries.get("description.xml"));

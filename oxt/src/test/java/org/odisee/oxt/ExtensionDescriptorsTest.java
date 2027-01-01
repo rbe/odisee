@@ -61,14 +61,14 @@ public class ExtensionDescriptorsTest {
       Files.writeString(
           dir.resolve("extension.properties"),
           """
-                    ext.name=Acme Reports
-                    ext.vendor.name=Acme GmbH
-                    ext.vendor.url=https://acme.example
-                    ext.vendor.prefix=vnd.acme
-                    ext.icon=images/acme/logo.png
-                    ext.update.url.prefix=https://acme.example/oxt
-                    ext.ooo.minver=4.1
-                    """);
+          ext.name=Acme Reports
+          ext.vendor.name=Acme GmbH
+          ext.vendor.url=https://acme.example
+          ext.vendor.prefix=vnd.acme
+          ext.icon=images/acme/logo.png
+          ext.update.url.prefix=https://acme.example/oxt
+          ext.ooo.minver=4.1
+          """);
       Path ext = dir.resolve("ext");
       Files.createDirectories(ext.resolve("basic/Beta"));
       Files.createDirectories(ext.resolve("basic/Alpha"));
@@ -202,14 +202,13 @@ public class ExtensionDescriptorsTest {
     }
     try (Stream<Path> walk = Files.walk(root)) {
       walk.sorted(Comparator.reverseOrder())
-          .forEach(
-              path -> {
-                try {
-                  Files.deleteIfExists(path);
-                } catch (Exception e) {
-                  throw new RuntimeException(e);
-                }
-              });
+          .forEach(path -> {
+            try {
+              Files.deleteIfExists(path);
+            } catch (Exception e) {
+              throw new RuntimeException(e);
+            }
+          });
     }
   }
 }

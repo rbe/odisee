@@ -40,12 +40,11 @@ public final class UnoCall {
   public static final long DEFAULT_RECOVER_INTERVAL_MILLIS = 1_000L;
 
   private static final ExecutorService WORKERS =
-      Executors.newCachedThreadPool(
-          runnable -> {
-            Thread thread = new Thread(runnable, "odisee-uno");
-            thread.setDaemon(true);
-            return thread;
-          });
+      Executors.newCachedThreadPool(runnable -> {
+        Thread thread = new Thread(runnable, "odisee-uno");
+        thread.setDaemon(true);
+        return thread;
+      });
 
   private UnoCall() {}
 

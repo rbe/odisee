@@ -106,9 +106,9 @@ public final class ExtensionDescriptors {
     StringBuilder xml = new StringBuilder();
     xml.append(
         """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <manifest:manifest xmlns:manifest="http://openoffice.org/2001/manifest">
-                """);
+        <?xml version="1.0" encoding="UTF-8"?>
+        <manifest:manifest xmlns:manifest="http://openoffice.org/2001/manifest">
+        """);
     for (String library : basicLibraries(ext)) {
       entry(xml, "basic/" + library + "/", "application/vnd.sun.star.basic-library");
     }
@@ -161,21 +161,21 @@ public final class ExtensionDescriptors {
     StringBuilder xml = new StringBuilder();
     xml.append(
         """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <description xmlns="http://openoffice.org/extensions/description/2006" xmlns:dep="http://openoffice.org/extensions/description/2006" xmlns:xlink="http://www.w3.org/1999/xlink">
-                    <identifier value="%s"/>
-                    <version value="%s"/>
-                    <dependencies>
-                        <OpenOffice.org-minimal-version value="%s" dep:name="OpenOffice.org %s"/>
-                    </dependencies>
-                    <display-name>
-                        <name lang="en">%s</name>
-                        <name lang="de">%s</name>
-                    </display-name>
-                    <publisher>
-                        <name xlink:href="%s" lang="en">%s</name>
-                    </publisher>
-                """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <description xmlns="http://openoffice.org/extensions/description/2006" xmlns:dep="http://openoffice.org/extensions/description/2006" xmlns:xlink="http://www.w3.org/1999/xlink">
+            <identifier value="%s"/>
+            <version value="%s"/>
+            <dependencies>
+                <OpenOffice.org-minimal-version value="%s" dep:name="OpenOffice.org %s"/>
+            </dependencies>
+            <display-name>
+                <name lang="en">%s</name>
+                <name lang="de">%s</name>
+            </display-name>
+            <publisher>
+                <name xlink:href="%s" lang="en">%s</name>
+            </publisher>
+        """
             .formatted(
                 xmlAttr(prefix + "." + name),
                 xmlAttr(version),
@@ -188,28 +188,28 @@ public final class ExtensionDescriptors {
     if (!icon.isBlank()) {
       xml.append(
           """
-                        <icon>
-                            <default xlink:href="%s"/>
-                        </icon>
-                    """
+              <icon>
+                  <default xlink:href="%s"/>
+              </icon>
+          """
               .formatted(xmlAttr(icon)));
     }
     xml.append(
         """
-                    <update-information>
-                        <src xlink:href="%s"/>
-                    </update-information>
-                """
+            <update-information>
+                <src xlink:href="%s"/>
+            </update-information>
+        """
             .formatted(xmlAttr(updatePrefix + "/" + name + "-update.xml")));
     if (Files.isRegularFile(ext.resolve("etc/LICENSE.txt"))) {
       xml.append(
           """
-                        <registration>
-                            <simple-license accept-by="admin" default-license-id="ID0" suppress-on-update="true">
-                                <license-text xlink:href="etc/LICENSE.txt" lang="en" license-id="ID0"/>
-                            </simple-license>
-                        </registration>
-                    """);
+              <registration>
+                  <simple-license accept-by="admin" default-license-id="ID0" suppress-on-update="true">
+                      <license-text xlink:href="etc/LICENSE.txt" lang="en" license-id="ID0"/>
+                  </simple-license>
+              </registration>
+          """);
     }
     xml.append("</description>\n");
     return xml.toString();
@@ -220,15 +220,15 @@ public final class ExtensionDescriptors {
     String updatePrefix =
         value(props, "ext.update.url.prefix", "https://www.odisee.org/update/oxt");
     return """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <description xmlns="http://openoffice.org/extensions/update/2006" xmlns:xlink="http://www.w3.org/1999/xlink">
-                    <identifier value="%s"/>
-                    <version value="%s"/>
-                    <update-download>
-                        <src xlink:href="%s"/>
-                    </update-download>
-                </description>
-                """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <description xmlns="http://openoffice.org/extensions/update/2006" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <identifier value="%s"/>
+        <version value="%s"/>
+        <update-download>
+            <src xlink:href="%s"/>
+        </update-download>
+    </description>
+    """
         .formatted(
             xmlAttr(prefix + "." + name),
             xmlAttr(version),
@@ -250,41 +250,41 @@ public final class ExtensionDescriptors {
               + "?language=Basic&location=application";
       items.append(
           """
-                                    <node oor:name="%s" oor:op="replace">
-                                        <prop oor:name="URL" oor:type="xs:string">
-                                            <value>%s</value>
-                                        </prop>
-                                        <prop oor:name="Title" oor:type="xs:string">
-                                            <value>%s</value>
-                                        </prop>
-                                        <prop oor:name="Target" oor:type="xs:string">
-                                            <value>_self</value>
-                                        </prop>
-                                    </node>
-                    """
+                          <node oor:name="%s" oor:op="replace">
+                              <prop oor:name="URL" oor:type="xs:string">
+                                  <value>%s</value>
+                              </prop>
+                              <prop oor:name="Title" oor:type="xs:string">
+                                  <value>%s</value>
+                              </prop>
+                              <prop oor:name="Target" oor:type="xs:string">
+                                  <value>_self</value>
+                              </prop>
+                          </node>
+          """
               .formatted(xmlAttr("m" + functionName), xmlText(url), xmlText(title)));
     }
     return """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <oor:component-data xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" oor:name="Addons" oor:package="org.openoffice.Office">
-                    <node oor:name="AddonUI">
-                        <node oor:name="OfficeMenuBar">
-                            <node oor:name="%s" oor:op="replace">
-                                <prop oor:name="Title" oor:type="xs:string">
-                                    <value>%s</value>
-                                </prop>
-                                <node oor:name="Submenu">
-                %s                    <node oor:name="sepAboutBox" oor:op="replace">
-                                        <prop oor:name="URL" oor:type="xs:string">
-                                            <value>private:separator</value>
-                                        </prop>
-                                    </node>
-                                </node>
-                            </node>
+    <?xml version="1.0" encoding="UTF-8"?>
+    <oor:component-data xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" oor:name="Addons" oor:package="org.openoffice.Office">
+        <node oor:name="AddonUI">
+            <node oor:name="OfficeMenuBar">
+                <node oor:name="%s" oor:op="replace">
+                    <prop oor:name="Title" oor:type="xs:string">
+                        <value>%s</value>
+                    </prop>
+                    <node oor:name="Submenu">
+    %s                    <node oor:name="sepAboutBox" oor:op="replace">
+                            <prop oor:name="URL" oor:type="xs:string">
+                                <value>private:separator</value>
+                            </prop>
                         </node>
                     </node>
-                </oor:component-data>
-                """
+                </node>
+            </node>
+        </node>
+    </oor:component-data>
+    """
         .formatted(xmlAttr(name + ".OfficeMenuBar"), xmlText(name), items);
   }
 
@@ -322,14 +322,13 @@ public final class ExtensionDescriptors {
     }
     try (Stream<Path> walk = Files.walk(root)) {
       walk.sorted(Comparator.reverseOrder())
-          .forEach(
-              path -> {
-                try {
-                  Files.deleteIfExists(path);
-                } catch (IOException e) {
-                  throw new UncheckedIOException(e);
-                }
-              });
+          .forEach(path -> {
+            try {
+              Files.deleteIfExists(path);
+            } catch (IOException e) {
+              throw new UncheckedIOException(e);
+            }
+          });
     }
   }
 }

@@ -10,11 +10,11 @@ ENV TZ=Europe/Berlin \
 # Headless Writer, Calc, Impress, and the service JRE.
 # Docs, package indexes, and LibreOffice files that conversion does not read are
 # removed in this same layer so the runtime stage does not contain them.
-# entrypoint.sh uses a 1g heap, so the non-compressed CDS archive stays unused.
+# entrypoint.sh uses a 1g heap, so the JVM reads only classes.jsa, and the other CDS archives go.
 # This layer stays cached. Files that change are copied below it.
 RUN apt-get update -qq > /dev/null \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-        openjdk-21-jre-headless \
+        openjdk-25-jre-headless \
         curl \
         libreoffice-writer \
         libreoffice-calc \
@@ -22,8 +22,8 @@ RUN apt-get update -qq > /dev/null \
         fonts-liberation \
         ca-certificates \
         openssl > /dev/null \
-    && rm -f /usr/lib/jvm/java-21-openjdk-*/lib/server/classes_nocoops.jsa \
-    && rm -rf /usr/lib/jvm/java-21-openjdk-*/man \
+    && rm -f /usr/lib/jvm/java-25-openjdk-*/lib/server/classes_*.jsa \
+    && rm -rf /usr/lib/jvm/java-25-openjdk-*/man \
         /var/lib/apt/lists/* \
         /var/cache/apt/* \
         /var/cache/debconf/* \

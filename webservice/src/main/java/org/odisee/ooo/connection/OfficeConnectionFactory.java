@@ -71,12 +71,11 @@ public class OfficeConnectionFactory {
 
   /** One thread puts dropped slots back. A request does not wait for it. */
   private static final ScheduledExecutorService RECOVERY =
-      Executors.newSingleThreadScheduledExecutor(
-          runnable -> {
-            Thread thread = new Thread(runnable, "odisee-recover");
-            thread.setDaemon(true);
-            return thread;
-          });
+      Executors.newSingleThreadScheduledExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "odisee-recover");
+        thread.setDaemon(true);
+        return thread;
+      });
 
   private final AtomicBoolean recovering = new AtomicBoolean(false);
 
