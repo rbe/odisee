@@ -125,7 +125,6 @@ class OdiseeHttpHelper
             if (is_resource($fp)) {
                 fclose($fp);
             }
-            curl_close($ch);
             if (is_string($filename) && file_exists($filename)) {
                 @unlink($filename);
             }
