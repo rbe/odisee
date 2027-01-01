@@ -3,7 +3,7 @@
 
 [versions]
 awssdk = "2.55.14"
-checkstyle = "14.4.0"
+checkstyle = "14.6.0"
 codenarc = "3.6.0"
 googleJavaFormat = "2.0.0"
 jacoco = "0.8.16"
