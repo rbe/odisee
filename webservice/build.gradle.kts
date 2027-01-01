@@ -87,6 +87,7 @@ tasks.named<Test>("test") {
     dependsOn(tasks.named("compileTestGroovy"))
     // PackagingTest reads the Makefile.
     inputs.file(rootProject.file("Makefile"))
+    inputs.file(rootProject.file("shared/openapi.json"))
     systemProperty("ODISEE_HOME", odiseeTestHome.get().asFile.absolutePath)
     // Talks to LibreOffice. Run it with libreOfficeTest.
     exclude("**/GenerationBasisTest.class")

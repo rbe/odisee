@@ -18,8 +18,17 @@ class SubsystemContractTest extends GroovyTestCase {
 
     void testHealthNamesOdiseeItsVersionAndContractFour() {
         Map body = new JsonSlurper().parseText(SubsystemHealth.json('2.6.0')) as Map
-        assertEquals([name: 'odisee26', version: '2.6.0', contract: 4, tools: true], body)
+        assertEquals([name: 'odisee', version: '2.6.0', contract: 4, tools: true], body)
         assertEquals('unknown', (new JsonSlurper().parseText(SubsystemHealth.json(null)) as Map).version)
+    }
+
+    void testHealthAnswersTheNameAndContractOfTheOpenApiFile() {
+        File openApi = [new File('shared/openapi.json'), new File('../shared/openapi.json')].find { it.isFile() }
+        Map schemas = (Map) ((Map) new JsonSlurper().parse(openApi)).components.schemas
+        Map expected = (Map) schemas.Health.get('properties')
+        Map body = new JsonSlurper().parseText(SubsystemHealth.json('2.6.0')) as Map
+        assertEquals(expected.keySet(), body.keySet())
+        ['name', 'contract', 'tools'].each { String key -> assertEquals(expected[key].const, body[key]) }
     }
 
     void testASucceededJobIsDoneWithItsFileAsResult() {
@@ -51,7 +60,7 @@ class SubsystemContractTest extends GroovyTestCase {
 
     void testTheDataFolderOfOrgmeHoldsEveryDataFile() {
         Map before = [var: OdiseePath.ODISEE_VAR, user: OdiseePath.ODISEE_USER, tmp: OdiseePath.ODISEE_TMP, deploy: OdiseePath.ODISEE_DEPLOY]
-        Path dir = Files.createTempDirectory('orgme-odisee26')
+        Path dir = Files.createTempDirectory('orgme-odisee')
         try {
             assertNull(OdiseePath.subsystemDir(null, ' '))
             assertEquals(dir, OdiseePath.subsystemDir(dir.toString(), '/elsewhere'))
@@ -77,12 +86,12 @@ class SubsystemContractTest extends GroovyTestCase {
         try {
             assertFalse(SubsystemListener.apply(null))
             assertFalse(SubsystemListener.apply(''))
-            assertTrue(SubsystemListener.apply('/data/odisee26'))
+            assertTrue(SubsystemListener.apply('/data/odisee'))
             assertEquals('127.0.0.1', System.getProperty('server.address'))
             assertEquals('8080', System.getProperty('server.port'))
             assertEquals('true', System.getProperty('server.ssl.enabled'))
-            assertEquals('file:/data/odisee26/tls/cert.pem', System.getProperty('server.ssl.certificate'))
-            assertEquals('file:/data/odisee26/tls/key.pem', System.getProperty('server.ssl.certificate-private-key'))
+            assertEquals('file:/data/odisee/tls/cert.pem', System.getProperty('server.ssl.certificate'))
+            assertEquals('file:/data/odisee/tls/key.pem', System.getProperty('server.ssl.certificate-private-key'))
         } finally {
             before.each { String key, String value ->
                 value == null ? System.clearProperty(key) : System.setProperty(key, value)

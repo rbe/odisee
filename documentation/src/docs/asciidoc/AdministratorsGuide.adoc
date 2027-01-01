@@ -2,13 +2,13 @@
 
 === Quick Installation
 
-The delivery is the container image `ghcr.io/rbe/odisee26`.
+The delivery is the container image `ghcr.io/rbe/odisee`.
 It holds LibreOffice, Java, and `odictl`, so the host needs only Podman.
 
 1. Install Podman.
 2. In a checkout of the repository, run `make install`.
-It writes the launcher `$HOME/.local/bin/odisee26`, or `$PREFIX/bin/odisee26` when `PREFIX` is set, that runs the image.
-3. Start Odisee: `odisee26`.
+It writes the launcher `$HOME/.local/bin/odisee`, or `$PREFIX/bin/odisee` when `PREFIX` is set, that runs the image.
+3. Start Odisee: `odisee`.
 The service listens with HTTPS on `https://127.0.0.1:8448/odisee`. The image makes a self-signed certificate on its first start.
 
 === Installation
@@ -18,8 +18,8 @@ The service listens with HTTPS on `https://127.0.0.1:8448/odisee`. The image mak
 .Pull and run the image
 [source,bash]
 ----
-podman pull ghcr.io/rbe/odisee26:2.6.0-<build>
-podman run -it -p 127.0.0.1:8448:8443 ghcr.io/rbe/odisee26:2.6.0-<build>
+podman pull ghcr.io/rbe/odisee:2.6.0-<build>
+podman run -it -p 127.0.0.1:8448:8443 ghcr.io/rbe/odisee:2.6.0-<build>
 ----
 
 The version of an image has the shape `MAJOR.MINOR.PATCH-<build>`, for example `2.6.0-42`.
@@ -45,7 +45,7 @@ Set `ODISEE_SHELL=1` to start that JVM in the background and exec bash, so `podm
 === Instance Configuration
 
 1. Check `etc/odiinst` in the image for the LibreOffice installation. The image sets it.
-2. Start Odisee with `odisee26` or `podman run`.
+2. Start Odisee with `odisee` or `podman run`.
 
 [[configure-libreoffice-in-odisee]]
 === Configure LibreOffice in Odisee
@@ -216,17 +216,17 @@ The default delivery is still `stream`.
 username endpoint region bucket accessKey secret
 ----
 
-`make run` builds the service image and starts Odisee, MinIO, and Keycloak in the pod `odisee26-pod`.
+`make run` builds the service image and starts Odisee, MinIO, and Keycloak in the pod `odisee-pod`.
 The image installs headless LibreOffice Writer, Calc, and Impress.
 `make stop` removes the pod and keeps its volumes. `make rm` removes the test containers, and `make clean-images` also removes the images. After `make stop`, `make clean-volumes` deletes the volumes with all users, buckets, and objects, and the next `make run` imports the Keycloak realm again. `make help` lists the targets. The how-to is the comment block in the root `Makefile`.
-The published image is `ghcr.io/rbe/odisee26`.
+The published image is `ghcr.io/rbe/odisee`.
 One manifest lists `linux/amd64` and `linux/arm64`.
 There is no `darwin` image.
 The tag of an image is the version of the release. The tag `latest` names the newest image of the default branch.
 
 [source,bash]
 ----
-podman pull ghcr.io/rbe/odisee26:2.6.0-<build>
+podman pull ghcr.io/rbe/odisee:2.6.0-<build>
 ----
 
 The published image listens with HTTPS only, on port 8443.
@@ -235,7 +235,9 @@ To use your own certificate, mount PEM files and set `SERVER_SSL_CERTIFICATE` an
 Odisee is on `https://127.0.0.1:8448`. The pod opens no other port on the host.
 The containers of the pod share one network, so each reaches the others on `127.0.0.1`.
 `var` is the volume `odisee26-var`, and `etc` is the volume `odisee26-etc`, so users, buckets, and the issuer stay after `make run`.
-The MinIO container is `odisee26-pod-minio`.
+The four volumes keep the former repository name `odisee26`, so existing data stays in use.
+`make run` and `make stop` also remove the pod `odisee26-pod` of the former name. Its volumes stay.
+The MinIO container is `odisee-pod-minio`.
 Its image is `alpine/minio`, a MinIO community release. `gradle/pod-images.properties` names the tag.
 Upstream `minio/minio` is not published for an anonymous pull, so that file pins this image instead.
 Inside the pod, the API is `127.0.0.1:9000` and the console is `127.0.0.1:9001`. The host cannot open them.
@@ -273,7 +275,7 @@ A bare-metal install passes that host's endpoint to `odictl bucket`.
 [[machine-login]]
 === OpenID Connect
 
-The Keycloak container is `odisee26-pod-keycloak`.
+The Keycloak container is `odisee-pod-keycloak`.
 Its image is `quay.io/keycloak/keycloak`. `gradle/pod-images.properties` names the tag.
 The command is `start-dev --import-realm --http-host=127.0.0.1 --hostname=http://127.0.0.1:8080`.
 The realm file is `keycloak/odisee-realm.json`, mounted at `/opt/keycloak/data/import/odisee-realm.json`.
@@ -353,7 +355,7 @@ The templates of OrgMe are then under `user/orgme/template/` of the data folder.
 OpenID Connect tokens still work beside it.
 The start log names the data folder and the token file, never the token.
 
-`GET /odisee/health` answers `{"name":"odisee26","version":"...","contract":4,"tools":true}`. It needs a login.
+`GET /odisee/health` answers `{"name":"odisee","version":"...","contract":4,"tools":true}`. It needs a login.
 `GET /odisee/tools` lists the tools that the assistant of OrgMe may call when the owner turns them on in OrgMe.
 `shared/openapi.json` describes the routes for OrgMe.
 `make contract-check` checks that file against the public package `rbe/orgme-contract`.

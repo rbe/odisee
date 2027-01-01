@@ -23,7 +23,7 @@ class OrgmeTokenFileTest extends GroovyTestCase {
     }
 
     void testAMissingFileGetsANewTokenWithModeOwnerOnly() {
-        Path file = dir.resolve('odisee26').resolve('token')
+        Path file = dir.resolve('odisee').resolve('token')
 
         OrgmeTokenFile tokenFile = OrgmeTokenFile.loadOrCreate(file)
 

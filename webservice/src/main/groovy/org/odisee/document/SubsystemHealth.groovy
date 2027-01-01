@@ -16,7 +16,7 @@ import groovy.json.JsonOutput
  */
 final class SubsystemHealth {
 
-    static final String NAME = 'odisee26'
+    static final String NAME = 'odisee'
 
     static final int CONTRACT = 4
 

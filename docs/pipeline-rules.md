@@ -6,8 +6,8 @@ The rules of the pipeline stand once, in the skills `r-project-setup` (the Make 
 
 | | |
 | --- | --- |
-| Image | `ghcr.io/rbe/odisee26` |
-| Package | `rbe/odisee26` |
+| Image | `ghcr.io/rbe/odisee` |
+| Package | `rbe/odisee` |
 | Default branch | `master` |
 | Local project version | `2.6.0` in `build.gradle.kts`. Publish does not read it |
 
@@ -21,7 +21,7 @@ The image Containerfile is `webservice/src/main/container/Containerfile`. The im
 
 The published version is `make version`. A repository tag `v2.6.0` plus run `42` is `2.6.0-42`. This pipeline does not create that git tag. Pushing the tag does not publish. After the tag exists, start `publish-container` from the Actions tab, or push the default branch when `AUTO_PUBLISH` is `true`.
 
-`user`, `bucket`, `token`, `pull`, `rm`, `clean-images`, `clean-volumes`, `test-office`, and `test-minio` are the operator commands of a laptop, and no job calls them. `run` and `stop` come from `container.mk` with `RUN_IMAGE = 1`, so `make run` starts the local image with MinIO and Keycloak in the pod `odisee26-pod`.
+`user`, `bucket`, `token`, `pull`, `rm`, `clean-images`, `clean-volumes`, `test-office`, and `test-minio` are the operator commands of a laptop, and no job calls them. `run` and `stop` come from `container.mk` with `RUN_IMAGE = 1`, so `make run` starts the local image with MinIO and Keycloak in the pod `odisee-pod`.
 
 `.editorconfig` holds the template of `r-project-setup` and below it the settings of this repository. The Gradle files use 4 spaces. Groovy, XML, AsciiDoc, and the help text of `odictl` set no indent size, because they align columns. LibreOffice, Visual Studio, and third parties write the files in `oxt/Odisee/`, `clients/client-vbnet/`, the licence texts, and the XHTML DTDs, so these set no property.
 
