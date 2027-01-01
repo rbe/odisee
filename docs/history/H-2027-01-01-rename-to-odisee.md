@@ -2,7 +2,7 @@
 id: H-2027-01-01-rename-to-odisee
 title: The repository and the program are named odisee
 adrs: [ADR-0004, ADR-0006]
-skills: [r-plan, r-develop, r-shell, r-jvm]
+skills: [r-plan, r-develop, r-review, r-shell, r-jvm, r-security, r-privacy, r-ux-ui-design, r-api-design, r-observability, r-performance]
 roadmap: []
 proposals: []
 ---
@@ -35,6 +35,8 @@ The name changed in the Makefile, `apm.yml`, the image label, `SubsystemHealth`,
 - Found: the names of the volumes are fixed text and do not come from the address of `origin`, but the names of the pod and the container do. With the new address and the old pod still up, `make run` of the former Makefile failed with `address already in use`. Podman showed this with a stand-in image.
 - Decided: `make run` and `make stop` also remove the pod `odisee26-pod`, and `make clean-volumes` refuses while either pod exists, because the old pod holds the same port and volumes. If wrong: a person who wants both pods at once must use another port and other volumes, which the former Makefile did not allow either.
 - Shown with a stand-in image in Podman: two files written under the old pod were readable after `make run` under the new name, and `make clean-volumes` refused while a pod existed and deleted only after `make stop`.
+- Decided: the Makefile sets `NAME = odisee`, so a clone whose `origin` has the former address uses the same pod, container, and launcher name. If wrong: another clone name has no effect on the local names.
+- Decided: `make demo-data` leaves the folders `orgme/odisee26` and `to-import/odisee26` of an existing demo folder. The move of data in OrgMe belongs to rbe/orgme. If wrong: two old invoice templates stay in a demo folder.
 - `CONTRACT_REF` is v0.19.0, the tag of rbe/orgme-contract whose rule 8 names `odisee` on port 8080. `make contract-check` passed against it.
 - Missed check: the first CI run of this branch failed in `setup`. The Actions cache of the tool image is named by a checksum without the repository name, so CI loaded `localhost/odisee26-tools` and looked for `localhost/odisee-tools`. Each run after the rename on GitHub meets this, also on `master`. `TOOL_IMAGE_BUILD_ARGS` now puts the repository name into the checksum.
 

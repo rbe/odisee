@@ -22,6 +22,14 @@ class SubsystemContractTest extends GroovyTestCase {
         assertEquals('unknown', (new JsonSlurper().parseText(SubsystemHealth.json(null)) as Map).version)
     }
 
+    void testHealthAnswersTheNameAndContractOfTheOpenApiFile() {
+        File openApi = [new File('shared/openapi.json'), new File('../shared/openapi.json')].find { it.isFile() }
+        Map expected = ((Map) new JsonSlurper().parse(openApi)).components.schemas.Health.properties as Map
+        Map body = new JsonSlurper().parseText(SubsystemHealth.json('2.6.0')) as Map
+        assertEquals(expected.keySet(), body.keySet())
+        ['name', 'contract', 'tools'].each { String key -> assertEquals(expected[key].const, body[key]) }
+    }
+
     void testASucceededJobIsDoneWithItsFileAsResult() {
         Map body = state([id: 'j1', status: 'succeeded', filename: 'Invoice.pdf', file: 'j1/Invoice.pdf', bucket: null, key: null])
         assertEquals('j1', body.id)

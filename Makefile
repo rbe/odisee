@@ -63,6 +63,9 @@
 
 IMAGE ?= ghcr.io/rbe/odisee
 PACKAGE ?= rbe/odisee
+# NAME is fixed, so the local image, the pod, the container, and the launcher have the same name in
+# a clone whose origin still has the former address.
+NAME = odisee
 KEEP_VERSIONS ?= 2
 HELP_LEAD ?= Odisee. The Makefile is the interface. A laptop and CI run the same targets.
 OWNER ?= rbe
@@ -171,8 +174,7 @@ IMAGE_PREPARE = rm -rf build/image-context; \
 	mkdir -p build/image-context/licenses; \
 	cp documentation/src/docs/asciidoc/LICENSE/* build/image-context/licenses/
 IMAGE_BUILD_ARGS = --layers --build-arg projectVersion=$${version:-LocalBuild}
-# USER_NAME is the Keycloak user of `make user`. NAME stays the repository
-# name of sdlc.mk, so the local image is localhost/odisee:local.
+# USER_NAME is the Keycloak user of `make user`.
 USER_NAME ?= press
 GH_REPO ?= $(PACKAGE)
 # The integration tests start their own containers with Testcontainers.
@@ -295,7 +297,11 @@ FORMER_POD = odisee26-pod
 .PHONY: _remove-former-pod
 run stop: _remove-former-pod
 _remove-former-pod:
-	@podman pod rm -f "$(FORMER_POD)" >/dev/null 2>&1 || true
+	@set -eu; \
+	if podman pod exists "$(FORMER_POD)"; then \
+		podman pod rm -f "$(FORMER_POD)" >/dev/null; \
+		printf '%s\n' "Removed the former pod $(FORMER_POD). Its volumes stay."; \
+	fi
 
 clean-volumes: ## After stop. Delete the volumes of make run, with all users, buckets, and objects in them
 	@set -eu; \
