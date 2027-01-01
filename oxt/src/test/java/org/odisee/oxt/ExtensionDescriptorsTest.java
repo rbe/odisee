@@ -152,6 +152,23 @@ public class ExtensionDescriptorsTest {
   }
 
   @Test
+  public void writeRemovesTheMetadataOfAnEarlierBuild() throws Exception {
+    Path dir = Files.createTempDirectory("earlier");
+    Path metadata = dir.resolve("metadata");
+    try {
+      Files.createDirectories(dir.resolve("ext"));
+      Files.createDirectories(metadata.resolve("etc"));
+      Files.writeString(metadata.resolve("etc/Addons.xcu"), "<old/>");
+      ExtensionDescriptors.write(
+          dir, metadata, dir.resolve("dist/earlier-update.xml"), "", "2.6.0", false);
+      assertFalse(Files.exists(metadata.resolve("etc")));
+      assertTrue(Files.exists(metadata.resolve("META-INF/manifest.xml")));
+    } finally {
+      deleteTree(dir);
+    }
+  }
+
+  @Test
   public void overrideBuildsAddonsFromTemplates() throws Exception {
     Path dir = Files.createTempDirectory("override");
     Path metadata = dir.resolve("metadata");
