@@ -20,6 +20,7 @@ dependencies:
         - r-security
         - r-api-design
         - r-component-upgrade
+        - r-upgrade-all
         - r-observability
         - r-performance
         - r-skills-review
