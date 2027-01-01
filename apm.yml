@@ -1,4 +1,4 @@
-name: odisee26
+name: odisee
 version: 2.6.0
 targets:
   - claude

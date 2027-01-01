@@ -13,12 +13,12 @@ JDK 25, Gradle 9.9.4, and Grails 8.1.1. LibreOffice UNO is `org.libreoffice:libr
 
 CI is one workflow, `.github/workflows/ci.yml`. Each job checks out, moves artifacts, and calls `make`. `make setup` resolves dependencies. `make build` stages the boot JAR and the extension. `make test` runs the unit tests that do not start a container. `make integration` runs `make test-java` and `make test-office`, the LibreOffice proofs, in the `test` job, so they gate publish. `make docs` renders the HTML book. `make publish-container` publishes the image. `make report` is last.
 
-Podman tasks are not part of `build`. They need a local Podman service. `make run` builds the service image (Ubuntu 26.04, OpenJDK 25, headless LibreOffice Writer, Calc, and Impress) and starts Odisee, MinIO, and Keycloak in the pod `odisee26-pod`. Odisee is on `https://127.0.0.1:8448`. MinIO and Keycloak are open only inside the pod. `:webservice:libreOfficeTest` builds the test image at `webservice/src/test/container/libreoffice`. `:webservice:minioTest` starts a throwaway MinIO and stores one object. `:webservice:test` does not start a container.
+Podman tasks are not part of `build`. They need a local Podman service. `make run` builds the service image (Ubuntu 26.04, OpenJDK 25, headless LibreOffice Writer, Calc, and Impress) and starts Odisee, MinIO, and Keycloak in the pod `odisee-pod`. Odisee is on `https://127.0.0.1:8448`. MinIO and Keycloak are open only inside the pod. `:webservice:libreOfficeTest` builds the test image at `webservice/src/test/container/libreoffice`. `:webservice:minioTest` starts a throwaway MinIO and stores one object. `:webservice:test` does not start a container.
 
 The publish and version rules are in [docs/pipeline-rules.md](docs/pipeline-rules.md). A published version has the shape `2.6.0-<run>`.
 
 ```bash
-podman pull ghcr.io/rbe/odisee26:2.6.0-<run>
+podman pull ghcr.io/rbe/odisee:2.6.0-<run>
 ```
 
 ## Proxy
@@ -46,16 +46,16 @@ systemProp.https.nonProxyHosts=localhost|127.0.0.1|example.com
 
 ## Run the image
 
-The delivery is the container image `ghcr.io/rbe/odisee26`. It holds LibreOffice, so the host needs only Podman. `make install` writes the launcher `~/.local/bin/odisee26`, or `$PREFIX/bin/odisee26`, that runs the image.
+The delivery is the container image `ghcr.io/rbe/odisee`. It holds LibreOffice, so the host needs only Podman. `make install` writes the launcher `~/.local/bin/odisee`, or `$PREFIX/bin/odisee`, that runs the image.
 
 ```bash
 make install
-odisee26
+odisee
 ```
 
 The image serves HTTPS only, on port 8443 inside and `https://127.0.0.1:8448/odisee` on the host, with a self-signed certificate. `ODISEE_HOME` is `/home/odisee` in the image, and `odictl` is on `PATH` there.
 
-Inside OrgMe, the assistant can list the templates and make a document from one. This works only after you turn on the switch „Werkzeuge von odisee26“ in OrgMe under Einstellungen (ADR-2026-12-30-znp).
+Inside OrgMe, the assistant can list the templates and make a document from one. This works only after you turn on the switch „Werkzeuge von odisee“ in OrgMe under Einstellungen (ADR-2026-12-30-znp).
 
 `make demo-data` copies two invoice templates of `webservice/src/test/demo` to `build/demo`, for a test without your own data. `make demo-data` of `rbe/orgme` calls it for the demo data of OrgMe. The templates use the field names that OrgMe sends.
 

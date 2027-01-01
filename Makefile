@@ -10,10 +10,11 @@
 #   make token
 #   POST Authorization: Bearer to https://127.0.0.1:8448/odisee/document/generate (self-signed certificate)
 #
-# `make run` builds the local image and starts odisee, MinIO, and Keycloak in the pod odisee26-pod.
+# `make run` builds the local image and starts odisee, MinIO, and Keycloak in the pod odisee-pod.
 # Only https://127.0.0.1:8448 is open on the host. MinIO (9000) and Keycloak (8080) listen on
 # 127.0.0.1 inside the pod. The data stays in the volumes odisee26-var, odisee26-etc,
-# odisee26-minio, and odisee26-keycloak. make stop removes the pod and keeps the volumes.
+# odisee26-minio, and odisee26-keycloak. They keep the former name of the repository, because a
+# new name would start with empty volumes. make stop removes the pod and keeps the volumes.
 #
 # `make user` runs `odictl user` inside the odisee container of `make run`.
 # USER_NAME defaults to press.
@@ -31,7 +32,7 @@
 # GitHub image:
 # The workflow is CI, `.github/workflows/ci.yml`. Each job runs the make target with its name.
 # The publish and version rules are in docs/pipeline-rules.md.
-# make pull VERSION=2.6.0-42 pulls a published image. VERSION is required. IMAGE is ghcr.io/rbe/odisee26.
+# make pull VERSION=2.6.0-42 pulls a published image. VERSION is required. IMAGE is ghcr.io/rbe/odisee.
 # The image copies named files. It excludes .claude/, CLAUDE.md, and docs/.
 #
 # JUnit:
@@ -60,8 +61,8 @@
 
 .DEFAULT_GOAL := help
 
-IMAGE ?= ghcr.io/rbe/odisee26
-PACKAGE ?= rbe/odisee26
+IMAGE ?= ghcr.io/rbe/odisee
+PACKAGE ?= rbe/odisee
 KEEP_VERSIONS ?= 2
 HELP_LEAD ?= Odisee. The Makefile is the interface. A laptop and CI run the same targets.
 OWNER ?= rbe
@@ -114,7 +115,7 @@ PUBLISH_IMAGE = 1
 # of r-github-pipeline holds the port rules.
 INSTALL_LAUNCHER = 1
 # make run and make stop come from container.mk. run builds the image and
-# starts it in the pod POD (odisee26-pod) with the members MinIO and Keycloak.
+# starts it in the pod POD (odisee-pod) with the members MinIO and Keycloak.
 # gradle/pod-images.properties names their images. The containers of a pod share
 # one network, so each reaches the others on 127.0.0.1. MinIO and Keycloak listen
 # only there. The MinIO image cannot write a new volume as its own user, so it runs as root.
@@ -167,7 +168,7 @@ IMAGE_PREPARE = rm -rf build/image-context; \
 	cp documentation/src/docs/asciidoc/LICENSE/* build/image-context/licenses/
 IMAGE_BUILD_ARGS = --layers --build-arg projectVersion=$${version:-LocalBuild}
 # USER_NAME is the Keycloak user of `make user`. NAME stays the repository
-# name of sdlc.mk, so the local image is localhost/odisee26:local.
+# name of sdlc.mk, so the local image is localhost/odisee:local.
 USER_NAME ?= press
 GH_REPO ?= $(PACKAGE)
 # The integration tests start their own containers with Testcontainers.
@@ -284,9 +285,19 @@ clean-images: ## After stop. Remove the test containers, the test images, and th
 _clean-images:
 	$(GRADLE_PODMAN) :webservice:cleanOdiseeImages
 
+# FORMER_POD is the pod that make run started under the former repository name. It holds the
+# same host port and the same volumes, so run and stop remove it too. The data stays in the volumes.
+FORMER_POD = odisee26-pod
+.PHONY: _remove-former-pod
+run stop: _remove-former-pod
+_remove-former-pod:
+	@podman pod rm -f "$(FORMER_POD)" >/dev/null 2>&1 || true
+
 clean-volumes: ## After stop. Delete the volumes of make run, with all users, buckets, and objects in them
 	@set -eu; \
-	if podman pod exists "$(POD)"; then printf '%s\n' "The pod $(POD) uses the volumes. Run make stop first." >&2; exit 1; fi; \
+	for pod in "$(POD)" "$(FORMER_POD)"; do \
+		if podman pod exists "$$pod"; then printf '%s\n' "The pod $$pod uses the volumes. Run make stop first." >&2; exit 1; fi; \
+	done; \
 	for volume in odisee26-var odisee26-etc odisee26-minio odisee26-keycloak; do \
 		if podman volume exists "$$volume"; then podman volume rm "$$volume"; fi; \
 	done

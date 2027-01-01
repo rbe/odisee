@@ -684,7 +684,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "const": "odisee26"
+            "const": "odisee"
           },
           "version": {
             "type": "string"

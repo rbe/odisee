@@ -46,7 +46,7 @@ class DemoDataTest extends GroovyTestCase {
     void testEachTemplateToImportPassesTheUploadCheck() {
         assertEquals(0, writeDemoData())
         TEMPLATES.each { String name ->
-            byte[] bytes = Files.readAllBytes(demo.resolve("to-import/odisee26/${name}.ott"))
+            byte[] bytes = Files.readAllBytes(demo.resolve("to-import/odisee/${name}.ott"))
             assertEquals('ott', TemplateUpload.extensionOf(bytes))
         }
     }
@@ -73,7 +73,7 @@ class DemoDataTest extends GroovyTestCase {
     }
 
     private Path templateDir() {
-        demo.resolve('orgme/odisee26/user/orgme/template')
+        demo.resolve('orgme/odisee/user/orgme/template')
     }
 
     private int writeDemoData() {

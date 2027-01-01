@@ -1,0 +1,39 @@
+---
+id: H-2027-01-01-rename-to-odisee
+title: The repository and the program are named odisee
+adrs: [ADR-0004, ADR-0006]
+skills: [r-plan, r-develop, r-shell, r-jvm]
+roadmap: []
+proposals: []
+---
+
+# The repository and the program are named odisee
+
+## Plan
+
+The program answers `odisee` as its name, and the image, the package, the local pod, and the demo folder use that name, while the four volumes of `make run` keep their names and their data. Out of scope: a move of volumes or data, `rbe/ralfskills` in `apm.yml`, the data folder of OrgMe, and a delete of old images.
+
+- The request came on 2027-01-01 from the project RalfSkills. GitHub already answers `rbe/odisee` for `rbe/odisee26`.
+- Start condition: nothing merges before rbe/orgme-contract has a tag with the new names. `CONTRACT_REF` moves to that tag in this change.
+- Decided: the volumes keep the names `odisee26-var`, `odisee26-etc`, `odisee26-minio`, and `odisee26-keycloak`, because the request allows it and no data moves. If wrong: only the old name stays visible in `podman volume ls`.
+- Declined: a command that copies the volumes, because it adds a step that can fail and gives no function.
+- size: normal, because 14 files change and the name in `/health` is a public interface.
+- boundary: the Makefile owns the names of the image, the pod, and the volumes, `SubsystemHealth` owns the program name, and `demo-data.sh` writes only its two own folders.
+- security: no new listener, no secret, no new input. A new command removes only the pod `odisee26-pod`.
+- privacy: no personal data.
+- ux-ui-design: no screen. The README names the switch of OrgMe.
+- api-design: `GET /health` answers the same shape with the name `odisee`. `shared/openapi.json` changes with it. OrgMe needs the new contract first.
+- observability: `make clean-volumes` names the pod that holds the volumes.
+- performance: no data is read in a new way.
+
+## Develop
+
+The name changed in the Makefile, `apm.yml`, the image label, `SubsystemHealth`, `shared/openapi.json`, the demo data, the tests, and the documents. Skills: `r-shell` for the Makefile and `demo-data.sh`, `r-jvm` for the Groovy files.
+
+- Found: the names of the volumes are fixed text and do not come from the address of `origin`, but the names of the pod and the container do. With the new address and the old pod still up, `make run` of the former Makefile failed with `address already in use`. Podman showed this with a stand-in image.
+- Decided: `make run` and `make stop` also remove the pod `odisee26-pod`, and `make clean-volumes` refuses while either pod exists, because the old pod holds the same port and volumes. If wrong: a person who wants both pods at once must use another port and other volumes, which the former Makefile did not allow either.
+- Shown with a stand-in image in Podman: two files written under the old pod were readable after `make run` under the new name, and `make clean-volumes` refused while a pod existed and deleted only after `make stop`.
+
+## Review
+
+Not invoked yet.

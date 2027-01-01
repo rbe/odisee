@@ -19,20 +19,20 @@ refuse_folder_of_the_owner() {
 empty_own_folders() {
   mkdir -p "$demo"
   touch "$demo/.demo-data"
-  rm -rf "$demo/orgme/odisee26" "$demo/to-import/odisee26"
-  mkdir -p "$demo/orgme/odisee26" "$demo/to-import/odisee26"
+  rm -rf "$demo/orgme/odisee" "$demo/to-import/odisee"
+  mkdir -p "$demo/orgme/odisee" "$demo/to-import/odisee"
 }
 
 # Copies a template as its first revision, which is what POST /template/{name} does.
 add_template() {
-  revisions="$demo/orgme/odisee26/user/orgme/template/$1/rev"
+  revisions="$demo/orgme/odisee/user/orgme/template/$1/rev"
   mkdir -p "$revisions"
   cp "$templates/$1.ott" "$revisions/1.ott"
-  cp "$templates/$1.ott" "$demo/to-import/odisee26/$1.ott"
+  cp "$templates/$1.ott" "$demo/to-import/odisee/$1.ott"
 }
 
 refuse_folder_of_the_owner
 empty_own_folders
 add_template demo-rechnung
 add_template demo-kleinunternehmer
-printf '%s\n' "demo-data: odisee26 has two invoice templates."
+printf '%s\n' "demo-data: odisee has two invoice templates."
