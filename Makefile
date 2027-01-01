@@ -315,7 +315,7 @@ contract-check: ## Check shared/openapi.json against the OrgMe subsystem contrac
 	@$(CONTRACT_RUN) '$(CONTRACT_CHECK)'
 
 # make demo-data writes the invoice templates of the demo data into the demo folder
-# DEMO_DIR (docs/adr/ADR-0004.md). make demo-data of rbe/finanzdesk calls this target
+# DEMO_DIR (docs/adr/ADR-0004.md). make demo-data of rbe/orgme calls this target
 # with its own DEMO_DIR. It only copies files, so it starts no container.
 DEMO_DIR ?= build/demo
 demo-data: ## Write two invoice templates to DEMO_DIR (default build/demo), for a test without your own data

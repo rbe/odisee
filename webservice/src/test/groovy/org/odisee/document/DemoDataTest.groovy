@@ -14,7 +14,7 @@ class DemoDataTest extends GroovyTestCase {
 
     private static final List<String> TEMPLATES = ['demo-rechnung', 'demo-kleinunternehmer']
 
-    /** The names that OrgMe sends (ADR-2026-12-19-pr2 of rbe/finanzdesk, decision 3). */
+    /** The names that OrgMe sends (ADR-2026-12-19-pr2 of rbe/orgme, decision 3). */
     private static final List<String> SHOWN_FIELDS = [
             'invoiceNumber', 'issueDate', 'deliveryPeriodStart', 'deliveryPeriodEnd', 'dueDate', 'currency',
             'seller.name', 'seller.iban', 'seller.taxId', 'buyer.name', 'buyer.city', 'totals.gross'
