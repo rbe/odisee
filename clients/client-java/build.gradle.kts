@@ -22,6 +22,11 @@ dependencies {
     testRuntimeOnly(libs.slf4j.simple)
 }
 
+// The client is a library: a program on Java 21 can load it. The build and the service use a newer JDK.
+tasks.named<JavaCompile>("compileJava") {
+    options.release.set(21)
+}
+
 tasks.named<Test>("test") {
     exclude("**/OdiseeClientLocalTest.class")
 }

@@ -53,7 +53,7 @@
 # A missing container, image, or volume is success. Other images on the machine stay.
 #
 # setup:
-# make setup resolves Gradle dependencies. Gradle runs in Podman with JDK 21 (tools/Containerfile).
+# make setup resolves Gradle dependencies. Gradle runs in Podman with JDK 25 (tools/Containerfile).
 # The host needs no JDK.
 # On a Mac the Podman binary is /opt/homebrew/bin/podman or /usr/local/bin/podman.
 # Gradle checks PATH and then those two paths (gradle/podman-executable.gradle.kts).
@@ -66,14 +66,14 @@ KEEP_VERSIONS ?= 2
 HELP_LEAD ?= Odisee. The Makefile is the interface. A laptop and CI run the same targets.
 OWNER ?= rbe
 # setup, build, and test run the Gradle wrapper in Podman, in the tool image
-# that tool-image.mk of r-project-setup builds from tools/Containerfile (JDK 21,
+# that tool-image.mk of r-project-setup builds from tools/Containerfile (JDK 25,
 # make, git, and the podman client). GRADLE_TOOL_IMAGE names it. The work tree is mounted at its
 # own path, so a path in a test is the same path on the host.
-JDK_IMAGE ?= docker.io/library/eclipse-temurin:21-jdk
+JDK_IMAGE ?= docker.io/library/eclipse-temurin:25-jdk
 # jvm.mk would default GRADLE_VERSION to another version. This project uses the wrapper version below.
 GRADLE_VERSION ?= 9.9.4
-# GRADLE_IMAGE is the stock Gradle image of make wrapper. Its JDK is 21, as JDK_IMAGE is.
-GRADLE_IMAGE ?= docker.io/library/gradle:$(GRADLE_VERSION)-jdk21
+# GRADLE_IMAGE is the stock Gradle image of make wrapper. Its JDK is 25, as JDK_IMAGE is.
+GRADLE_IMAGE ?= docker.io/library/gradle:$(GRADLE_VERSION)-jdk25
 # GRADLE_RUN of jvm.mk builds the podman run line: the network, the Maven mirror,
 # CI, the Gradle cache, and the work tree. GRADLE_RUN_ARGS adds what is local here:
 # --init, GITHUB_RUN_NUMBER, and the work tree mounted at its own path, so a path in a

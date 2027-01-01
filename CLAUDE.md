@@ -4,7 +4,7 @@ Odisee generates documents: a Grails service fills LibreOffice templates from an
 
 This project ships as a container image, with a manual publish.
 
-JDK 21, Gradle 9.9.4, and Grails 8.1.1. Every Make target runs Gradle in Podman. The host needs no JDK. The targets that start containers from Gradle give it the Podman socket of the host. `docs/pipeline-rules.md` records this and the other divergences from the pipeline contract.
+JDK 25, Gradle 9.9.4, and Grails 8.1.1. Every Make target runs Gradle in Podman. The host needs no JDK. The targets that start containers from Gradle give it the Podman socket of the host. `docs/pipeline-rules.md` records this and the other divergences from the pipeline contract.
 
 Fast-forward the local `master` checkout to `origin/master` before new work. Do not merge a feature branch into that checkout.
 

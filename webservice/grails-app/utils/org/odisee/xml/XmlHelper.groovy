@@ -143,6 +143,7 @@ final class XmlHelper {
         setFeature(factory, 'http://xml.org/sax/features/external-general-entities', false)
         setFeature(factory, 'http://xml.org/sax/features/external-parameter-entities', false)
         setFeature(factory, 'http://apache.org/xml/features/nonvalidating/load-external-dtd', false)
+        XmlLimits.each { String name, String value -> factory.setAttribute(name, value) }
         factory
     }
 
