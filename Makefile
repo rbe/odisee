@@ -193,7 +193,7 @@ export CLIENT_SECRET
 # make test-php checks the syntax of each PHP file of clients/client-php and runs
 # clients/client-php/src/test/JsonRequestTest.php. PHP runs in Podman without a network.
 # With TOOLS=host, php of the host runs. make test runs this target.
-PHP_IMAGE ?= docker.io/library/php:8.3-cli-alpine
+PHP_IMAGE ?= docker.io/library/php:8.6-cli-alpine
 ifeq ($(value TOOLS),host)
 PHP_RUN =
 else
