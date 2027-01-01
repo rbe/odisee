@@ -49,6 +49,16 @@ class TemplateCatalogTest extends GroovyTestCase {
         assertEquals([userFields: ['B', 'A'], bookmarks: ['Point', 'Range'], tables: ['T', 'Inner']], inventory)
     }
 
+    void testInventoryReadsALargeAndDeepTemplate() {
+        String attributes = (1..250).collect { "a${it}=\"x\"" }.join(' ')
+        String content = "<a xmlns:text=\"t\" ${attributes}>" + '<p>' * 250 + '&amp;' * 150000 +
+                '<text:user-field-get text:name="Deep"/>' + '</p>' * 250 + '</a>'
+
+        Map inventory = TemplateInventory.read(new ByteArrayInputStream(content.getBytes('UTF-8')))
+
+        assertEquals(['Deep'], inventory.userFields)
+    }
+
     void testInventoryRefusesADoctype() {
         shouldFail(SAXException) {
             TemplateInventory.read(new ByteArrayInputStream('<!DOCTYPE a [<!ENTITY e "x">]><a>&e;</a>'.getBytes('UTF-8')))

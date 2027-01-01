@@ -32,6 +32,17 @@ class RequestSchemaTest extends GroovyTestCase {
         }
     }
 
+    void testARequestHoldsManyEscapedCharacters() {
+        String xml = '<odisee><request name="One"><template name="Letter" outputFormat="pdf"/><instructions><userfield name="Hallo">' +
+                '&amp;' * 150000 + '</userfield></instructions></request></odisee>'
+
+        def root = RequestSchema.parse(xml.getBytes('UTF-8'))
+
+        use(DOMCategory) {
+            assertEquals('&' * 150000, root.request[0].instructions.userfield[0].text())
+        }
+    }
+
     void testPrefixedV2RequestKeepsLocalNames() {
         String xml = '''<odisee:odisee xmlns:odisee="http://xmlns.odisee.de/v2/request">
   <odisee:request name="HalloOdisee">

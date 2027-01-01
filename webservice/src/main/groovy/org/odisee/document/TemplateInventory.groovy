@@ -8,10 +8,12 @@
  */
 package org.odisee.document
 
+import org.odisee.xml.XmlLimits
 import org.xml.sax.Attributes
 import org.xml.sax.helpers.DefaultHandler
 
 import javax.xml.XMLConstants
+import javax.xml.parsers.SAXParser
 import javax.xml.parsers.SAXParserFactory
 
 /**
@@ -31,7 +33,7 @@ final class TemplateInventory extends DefaultHandler {
 
     static Map read(InputStream content) {
         TemplateInventory inventory = new TemplateInventory()
-        parserFactory().newSAXParser().parse(content, inventory)
+        newParser().parse(content, inventory)
         [
                 userFields: inventory.userFields.toList(),
                 bookmarks : inventory.bookmarks.toList(),
@@ -63,11 +65,13 @@ final class TemplateInventory extends DefaultHandler {
         }
     }
 
-    private static SAXParserFactory parserFactory() {
+    private static SAXParser newParser() {
         SAXParserFactory factory = SAXParserFactory.newInstance()
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
         factory.setFeature('http://apache.org/xml/features/disallow-doctype-decl', true)
-        factory
+        SAXParser parser = factory.newSAXParser()
+        XmlLimits.each { String name, String value -> parser.setProperty(name, value) }
+        parser
     }
 
 }
