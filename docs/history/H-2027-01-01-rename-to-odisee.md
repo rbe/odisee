@@ -42,7 +42,7 @@ The name changed in the Makefile, `apm.yml`, the image label, `SubsystemHealth`,
 
 ## Review
 
-- Gates: `editorconfig`, `format`, `lint`, `test`, and `coverage` passed. `integration` did not run here because it starts containers. CI runs it. Skipped tests: none is a test of this change. The log shows one skipped Gradle report task.
+- Gates: `editorconfig`, `format`, `lint`, `test`, and `coverage` passed. `integration` did not run here because it starts containers. CI runs it. Skipped tests: 1, `OfficeProcessTest`, which needs an installed LibreOffice and proves no rule of this change.
 - security: no secret, no new listener, no new input. The one new command removes the pod that the plan names.
 - privacy: does not apply, because the change handles no personal data.
 - ux-ui-design: does not apply, because the change has no screen.
