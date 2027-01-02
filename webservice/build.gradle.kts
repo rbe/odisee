@@ -88,6 +88,7 @@ tasks.named<Test>("test") {
     // PackagingTest reads the Makefile.
     inputs.file(rootProject.file("Makefile"))
     inputs.file(rootProject.file("shared/openapi.json"))
+    inputs.file(rootProject.file("apm.yml"))
     systemProperty("ODISEE_HOME", odiseeTestHome.get().asFile.absolutePath)
     // Talks to LibreOffice. Run it with libreOfficeTest.
     exclude("**/GenerationBasisTest.class")

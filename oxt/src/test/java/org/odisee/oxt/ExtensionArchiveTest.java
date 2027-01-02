@@ -79,14 +79,24 @@ public class ExtensionArchiveTest {
     }
   }
 
+  private static String projectVersion() throws Exception {
+    final String prefix = "version: ";
+    return Files.readAllLines(Path.of(System.getProperty("odisee.apm"))).stream()
+        .filter(line -> line.startsWith(prefix))
+        .map(line -> line.substring(prefix.length()).trim())
+        .findFirst()
+        .orElseThrow();
+  }
+
   @Test
   public void descriptorsUseTheGitTagVersion() throws Exception {
+    final String projectVersion = projectVersion();
     final String version =
         ExtensionDescriptors.versionFromTag(
             System.getProperty("odisee.gitTag"), System.getProperty("odisee.versionFallback"));
-    assertEquals("3.0.0", System.getProperty("odisee.versionFallback"));
+    assertEquals(projectVersion, System.getProperty("odisee.versionFallback"));
     if (System.getProperty("odisee.gitTag").isBlank()) {
-      assertEquals("3.0.0", version);
+      assertEquals(projectVersion, version);
     }
     assertFalse(version.equals("2.6.34"));
 

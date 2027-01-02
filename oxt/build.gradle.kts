@@ -157,4 +157,7 @@ tasks.named<Test>("test") {
     systemProperty("odisee.ext", odiseeDir.resolve("ext").absolutePath)
     systemProperty("odisee.gitTag", gitTag.get())
     systemProperty("odisee.versionFallback", fallbackVersion)
+    // ExtensionArchiveTest reads the project version from apm.yml.
+    inputs.file(rootProject.file("apm.yml"))
+    systemProperty("odisee.apm", rootProject.file("apm.yml").absolutePath)
 }
