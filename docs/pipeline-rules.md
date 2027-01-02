@@ -8,7 +8,7 @@ The rules of the pipeline stand once, in the skills `r-project-setup` (the Make 
 | --- | --- |
 | Image | `ghcr.io/rbe/odisee` |
 | Package | `rbe/odisee` |
-| Default branch | `master` |
+| Default branch | `main` |
 | Local project version | `3.0.0` in `build.gradle.kts`. Publish does not read it |
 
 `test-java`, `test-office`, `test-minio`, `rm`, and `clean-images` run `GRADLE_PODMAN` of `jvm.mk`, because their Gradle tasks start containers through the Podman socket of the host.
