@@ -9,7 +9,7 @@ The rules of the pipeline stand once, in the skills `r-project-setup` (the Make 
 | Image | `ghcr.io/rbe/odisee` |
 | Package | `rbe/odisee` |
 | Default branch | `master` |
-| Local project version | `2.6.0` in `build.gradle.kts`. Publish does not read it |
+| Local project version | `3.0.0` in `build.gradle.kts`. Publish does not read it |
 
 `test-java`, `test-office`, `test-minio`, `rm`, and `clean-images` run `GRADLE_PODMAN` of `jvm.mk`, because their Gradle tasks start containers through the Podman socket of the host.
 
@@ -19,7 +19,7 @@ The rules of the pipeline stand once, in the skills `r-project-setup` (the Make 
 
 The image Containerfile is `webservice/src/main/container/Containerfile`. The image is Ubuntu with headless Writer, Calc, and Impress. `IMAGE_PREPARE` copies that folder without `var/`, the tested boot JAR as `webservice.jar`, `Odisee.oxt`, the licence texts, and `.containerignore` into `build/image-context`. `IMAGE_CONTEXT` and `CONTAINERFILE` name that copy. The copies are named files, so `.claude/`, `CLAUDE.md`, `docs/`, and the HTML book are not in the image.
 
-The published version is `make version`. A repository tag `v2.6.0` plus run `42` is `2.6.0-42`. This pipeline does not create that git tag. Pushing the tag does not publish. After the tag exists, start `publish-container` from the Actions tab, or push the default branch when `AUTO_PUBLISH` is `true`.
+The published version is `make version`. A repository tag `v3.0.0` plus run `42` is `3.0.0-42`. This pipeline does not create that git tag. Pushing the tag does not publish. After the tag exists, start `publish-container` from the Actions tab, or push the default branch when `AUTO_PUBLISH` is `true`.
 
 `user`, `bucket`, `token`, `pull`, `rm`, `clean-images`, `clean-volumes`, `test-office`, and `test-minio` are the operator commands of a laptop, and no job calls them. `run` and `stop` come from `container.mk` with `RUN_IMAGE = 1`, so `make run` starts the local image with MinIO and Keycloak in the pod `odisee-pod`.
 

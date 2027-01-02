@@ -15,10 +15,10 @@ CI is one workflow, `.github/workflows/ci.yml`. Each job checks out, moves artif
 
 Podman tasks are not part of `build`. They need a local Podman service. `make run` builds the service image (Ubuntu 26.04, OpenJDK 25, headless LibreOffice Writer, Calc, and Impress) and starts Odisee, MinIO, and Keycloak in the pod `odisee-pod`. Odisee is on `https://127.0.0.1:8448`. MinIO and Keycloak are open only inside the pod. `:webservice:libreOfficeTest` builds the test image at `webservice/src/test/container/libreoffice`. `:webservice:minioTest` starts a throwaway MinIO and stores one object. `:webservice:test` does not start a container.
 
-The publish and version rules are in [docs/pipeline-rules.md](docs/pipeline-rules.md). A published version has the shape `2.6.0-<run>`.
+The publish and version rules are in [docs/pipeline-rules.md](docs/pipeline-rules.md). A published version has the shape `3.0.0-<run>`.
 
 ```bash
-podman pull ghcr.io/rbe/odisee:2.6.0-<run>
+podman pull ghcr.io/rbe/odisee:3.0.0-<run>
 ```
 
 ## Proxy

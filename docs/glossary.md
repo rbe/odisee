@@ -40,7 +40,7 @@ Each row is one term that the user and the agents use for one thing. `r-record` 
 | request | The XML or JSON body that names a template, the instructions, and the output format. | `webservice/src/main/resources/xml/v2/request.xsd` |
 | revision | One numbered version of a template, stored as `rev/{n}.ott`; `LATEST` selects the highest number. | `webservice/src/main/groovy/org/odisee/document/TemplateLocator.groovy` |
 | roadmap row | One file of `docs/roadmap/`: a feature, a defect, or a question that is not done. | `docs/roadmap/` |
-| run number | The number that GitHub Actions gives each run of the workflow CI; the published version is `<tag>-<run number>`, such as `2.6.0-42`. | `none` |
+| run number | The number that GitHub Actions gives each run of the workflow CI; the published version is `<tag>-<run number>`, such as `3.0.0-42`. | `none` |
 | S3 | The storage protocol of Amazon S3, which MinIO and other servers also speak. | `none` |
 | template | A LibreOffice file (`.ott`, `.ots`, or `.otp`) that a user uploads with `POST /template/{name}` or an admin imports with `odictl templates`, under `var/user/{user}/template/`, and that Odisee fills. | `webservice/src/main/groovy/org/odisee/document/TemplateUpload.groovy` |
 | test-java | The Make target that starts LibreOffice in Podman and runs the Java client against it; `make integration` runs it. | `Makefile` |

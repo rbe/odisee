@@ -17,9 +17,9 @@ plugins {
 group = "org.odisee"
 
 // Project version. On GitHub Actions the run number is the build number, so a
-// build of run 42 has the version 2.6.0-42. That is the shape `make version`
-// publishes. A local build has no GITHUB_RUN_NUMBER and the version 2.6.0.
-val odiseeBaseVersion = "2.6.0"
+// build of run 42 has the version 3.0.0-42. That is the shape `make version`
+// publishes. A local build has no GITHUB_RUN_NUMBER and the version 3.0.0.
+val odiseeBaseVersion = "3.0.0"
 extra["odiseeBaseVersion"] = odiseeBaseVersion
 val githubRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.trim()?.takeIf { it.isNotEmpty() }
 version = if (githubRunNumber == null) odiseeBaseVersion else "$odiseeBaseVersion-$githubRunNumber"

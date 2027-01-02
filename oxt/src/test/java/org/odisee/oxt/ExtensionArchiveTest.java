@@ -84,9 +84,9 @@ public class ExtensionArchiveTest {
     final String version =
         ExtensionDescriptors.versionFromTag(
             System.getProperty("odisee.gitTag"), System.getProperty("odisee.versionFallback"));
-    assertEquals("2.6.0", System.getProperty("odisee.versionFallback"));
+    assertEquals("3.0.0", System.getProperty("odisee.versionFallback"));
     if (System.getProperty("odisee.gitTag").isBlank()) {
-      assertEquals("2.6.0", version);
+      assertEquals("3.0.0", version);
     }
     assertFalse(version.equals("2.6.34"));
 
