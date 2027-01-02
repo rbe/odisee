@@ -23,4 +23,18 @@ The Makefile no longer sets `TOOL_IMAGE_BUILD_ARGS`, so the default of `tool-ima
 
 ## Review
 
-Not invoked yet.
+- security: no secret, listener, or input changes. One build argument goes.
+- privacy: no personal data in the diff.
+- ux-ui: not applicable, no screen, control, or visual changes.
+- api-design: not applicable, no route and no export changes.
+- observability: not applicable, no message and no log line changes.
+- performance: no gain is claimed. The checksum changes once, so CI and each laptop build the tool image once more.
+- [ADR-0007](../adr/ADR-0007.md): the change breaks no rule of it.
+
+Gates: `make gates` passed with `TOOLS=host`: editorconfig, format, lint, test, and coverage. `make integration` did not run, because it starts containers. CI runs it. The log counts at least 1 skipped test, `OfficeProcessTest.shouldStartOfficeProcess`, which has `@Ignore` on master too and proves no id of this change.
+
+Findings: none. Left alone: the label of the service image, which has another purpose.
+
+- plan: proven: the checksum depends on the name of the tool image without the label, `make tool-image-sum` prints 3456834334, and another number with `NAME=odisee26`.
+- plan: proven: `JDK_IMAGE` still reaches the build, the expanded `TOOL_IMAGE_BUILD_ARGS` holds it.
+- regression: none, this change fixes no fault.
