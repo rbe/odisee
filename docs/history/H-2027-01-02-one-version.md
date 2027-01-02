@@ -27,11 +27,13 @@ Gradle and `ExtensionArchiveTest` read the project version from `apm.yml`, and a
 
 ## Develop
 
-`build.gradle.kts` reads the version from `apm.yml`, and the modules get it as before. `ExtensionArchiveTest` compares the fallback version with `apm.yml`. The new `OpenApiVersionTest` compares `info.version` of `shared/openapi.json` with `apm.yml`. Both test tasks name `apm.yml` as an input, so Gradle runs them again after a change of the version. [ADR-0007](../adr/ADR-0007.md) has the rule, and the pipeline rules name the two files to change. r-jvm was the language skill for the Gradle, Java, and Groovy files, and r-shell for the comment in the Makefile.
+`build.gradle.kts` reads the version from `apm.yml`, and the modules get it as before. `ExtensionArchiveTest` compares the fallback version with `apm.yml`. The new `OpenApiVersionTest` compares `info.version` of `shared/openapi.json` with `apm.yml`. Both test tasks name `apm.yml` as an input, so Gradle runs them again after a change of the version. [ADR-0007](../adr/ADR-0007.md) has the rule, and the pipeline rules name the files to change. `ExtensionArchiveTest` also compares MAJOR.MINOR in the Basic module `_Global.xba` with `apm.yml`, and its test task names the folder `ext/` as an input. r-jvm was the language skill for the Gradle, Java, and Groovy files, and r-shell for the comment in the Makefile.
 
-Trials with Gradle: with 3.0.1 only in `shared/openapi.json`, `OpenApiVersionTest` failed. With `version: x` in `apm.yml`, the build stopped with the message that names the file and the form. With 3.0.1 in both files, both tests passed and Gradle printed the version 3.0.1. `r-review` runs the gates.
+Trials with Gradle: with 3.0.1 only in `shared/openapi.json`, `OpenApiVersionTest` failed. With `version: x` in `apm.yml`, the build stopped with the message that names the file and the form. With 3.0.1 in both files, both tests passed and Gradle printed the version 3.0.1. With `Odisee 3.1` in `_Global.xba`, `ExtensionArchiveTest` failed.
 
-- Decided: nothing without the owner.
+Failed: a first trial of that test without `ext/` as an input, because Gradle did not run the test again. `r-review` runs the gates.
+
+- Decided: `_Global.xba` keeps its MAJOR.MINOR and a test compares it, because LibreOffice Basic cannot read `apm.yml` and template developers use the library. If wrong: a new minor version needs one edit more.
 
 ## Review
 

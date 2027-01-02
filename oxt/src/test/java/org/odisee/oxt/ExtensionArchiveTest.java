@@ -79,6 +79,16 @@ public class ExtensionArchiveTest {
     }
   }
 
+  @Test
+  public void basicLibraryNamesTheMajorAndMinorVersionOfTheProject() throws Exception {
+    final String version = projectVersion();
+    final String majorMinor = version.substring(0, version.lastIndexOf('.'));
+    final String global =
+        Files.readString(Path.of(System.getProperty("odisee.ext"), "basic/Odisee/_Global.xba"));
+    assertTrue(global.contains(" VERSION = &quot;" + majorMinor + "&quot;"));
+    assertTrue(global.contains(" VERSIONSTRING = &quot;Odisee " + majorMinor + "&quot;"));
+  }
+
   private static String projectVersion() throws Exception {
     final String prefix = "version: ";
     return Files.readAllLines(Path.of(System.getProperty("odisee.apm"))).stream()
