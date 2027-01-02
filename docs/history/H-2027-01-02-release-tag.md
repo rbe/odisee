@@ -24,4 +24,19 @@ The Makefile sets the variable, and `docs/pipeline-rules.md` says who creates th
 
 ## Review
 
-Not invoked yet.
+- security: the job `release-tag` has `contents: write` and runs only on a push to the default branch. No secret is in the diff.
+- privacy: no personal data in the diff.
+- ux-ui: not applicable, no screen, control, or visual changes.
+- api-design: not applicable, no route and no export changes.
+- observability: `make release-tag` prints one line that says what it did. This change adds no message.
+- performance: not applicable, no data path changes and no gain is claimed.
+- [ADR-0007](../adr/ADR-0007.md): the change breaks no rule of it.
+
+Gates: `make gates` passed with `TOOLS=host`: editorconfig, format, lint, test, and coverage. `make integration` did not run, because it starts containers. CI runs it. The log counts at least 1 skipped test, `OfficeProcessTest.shouldStartOfficeProcess`, which has `@Ignore` on master too and proves no id of this change.
+
+Findings: `r-reviewer` found two low defects in the text, and both are fixed. The text did not name `ExtensionArchiveTest`, which expects the version too, and it did not say that `publish-container` does not wait for the tag. Left alone: no gate compares the files that repeat the version.
+
+- plan: proven: CI runs the job after this change, `make ci-scope` prints `release-tag=true`.
+- plan: proven: a raised version creates the tag, `make release-tag` in a clone with 3.0.1 in `apm.yml` pushed `v3.0.1` to a local test remote.
+- plan: proven: the existing tag stays, `make release-tag` with 3.0.0 prints that `v3.0.0` exists and tags nothing.
+- regression: none, this change fixes no fault.

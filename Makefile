@@ -67,7 +67,7 @@ PACKAGE ?= rbe/odisee
 # a clone whose origin still has the former address.
 NAME = odisee
 # After a merge that raises the version in this file, the CI job release-tag creates the tag vX.Y.Z.
-# build.gradle.kts and shared/openapi.json repeat the version, so raise all three together.
+# docs/pipeline-rules.md names the files that repeat the version.
 TAG_VERSION_FILE = apm.yml
 KEEP_VERSIONS ?= 2
 HELP_LEAD ?= Odisee. The Makefile is the interface. A laptop and CI run the same targets.
