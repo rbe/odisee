@@ -32,7 +32,7 @@
 # GitHub image:
 # The workflow is CI, `.github/workflows/ci.yml`. Each job runs the make target with its name.
 # The publish and version rules are in docs/pipeline-rules.md.
-# make pull VERSION=2.6.0-42 pulls a published image. VERSION is required. IMAGE is ghcr.io/rbe/odisee.
+# make pull VERSION=3.0.0-42 pulls a published image. VERSION is required. IMAGE is ghcr.io/rbe/odisee.
 # The image copies named files. It excludes .claude/, CLAUDE.md, and docs/.
 #
 # JUnit:
@@ -275,8 +275,8 @@ token: ## After user. Request a client-credentials token. Set CLIENT_ID and CLIE
 		-d "client_id=$${CLIENT_ID}" \
 		-d "client_secret=$${CLIENT_SECRET}"
 
-pull: ## Published GitHub image. VERSION is required, for example 2.6.0-42
-	$(if $(VERSION),,$(error VERSION is required, for example 2.6.0-42))
+pull: ## Published GitHub image. VERSION is required, for example 3.0.0-42
+	$(if $(VERSION),,$(error VERSION is required, for example 3.0.0-42))
 	podman pull -q "$(IMAGE):$(VERSION)"
 
 rm: ## Remove the test containers. A missing container is success

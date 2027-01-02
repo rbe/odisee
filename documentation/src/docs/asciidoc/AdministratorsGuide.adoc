@@ -18,11 +18,11 @@ The service listens with HTTPS on `https://127.0.0.1:8448/odisee`. The image mak
 .Pull and run the image
 [source,bash]
 ----
-podman pull ghcr.io/rbe/odisee:2.6.0-<build>
-podman run -it -p 127.0.0.1:8448:8443 ghcr.io/rbe/odisee:2.6.0-<build>
+podman pull ghcr.io/rbe/odisee:3.0.0-<build>
+podman run -it -p 127.0.0.1:8448:8443 ghcr.io/rbe/odisee:3.0.0-<build>
 ----
 
-The version of an image has the shape `MAJOR.MINOR.PATCH-<build>`, for example `2.6.0-42`.
+The version of an image has the shape `MAJOR.MINOR.PATCH-<build>`, for example `3.0.0-42`.
 The image runs on `linux/amd64` and `linux/arm64`.
 
 `odictl`, `odipost`, and `odiwatchdog` source `odilib`.
@@ -226,7 +226,7 @@ The tag of an image is the version of the release. The tag `latest` names the ne
 
 [source,bash]
 ----
-podman pull ghcr.io/rbe/odisee:2.6.0-<build>
+podman pull ghcr.io/rbe/odisee:3.0.0-<build>
 ----
 
 The published image listens with HTTPS only, on port 8443.
