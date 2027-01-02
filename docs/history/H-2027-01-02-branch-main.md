@@ -24,4 +24,11 @@ Three lines name `main`. The files are documents, so no language skill applies a
 
 ## Review
 
-Not invoked yet.
+- security, privacy, ux-ui, api-design, observability, performance: not applicable, only the name of a branch in three documents changes.
+
+Gates: `make gates` passed with `TOOLS=host`: editorconfig, format, lint, test, and coverage. `make integration` did not run, because it starts containers. CI runs it. The log counts at least 1 skipped test, `OfficeProcessTest.shouldStartOfficeProcess`, which has `@Ignore` on the default branch too and proves no id of this change.
+
+Findings: none. `r-reviewer` read the diff and found no missed place. Left alone: the files of the skill collection under `.claude/`.
+
+- plan: proven: no document names the branch `master`, `git grep -w master` outside `.claude/` finds only the Keycloak realm, the LibreOffice field masters, and this task.
+- regression: none, this change fixes no fault.
