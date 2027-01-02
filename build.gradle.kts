@@ -16,10 +16,12 @@ plugins {
 
 group = "org.odisee"
 
-// Project version. On GitHub Actions the run number is the build number, so a
-// build of run 42 has the version 3.0.0-42. That is the shape `make version`
-// publishes. A local build has no GITHUB_RUN_NUMBER and the version 3.0.0.
-val odiseeBaseVersion = "3.0.0"
+// Project version. apm.yml is its one place (docs/adr/ADR-0007.md). On GitHub Actions the run
+// number is the build number, so run 42 of the version 3.0.0 builds 3.0.0-42. That is the shape
+// `make version` publishes. A local build has no GITHUB_RUN_NUMBER and the version of apm.yml.
+val odiseeBaseVersion = Regex("""(?m)^version: +(\d+\.\d+\.\d+) *$""")
+    .find(file("apm.yml").readText())?.groupValues?.get(1)
+    ?: throw GradleException("apm.yml has no line version: MAJOR.MINOR.PATCH.")
 extra["odiseeBaseVersion"] = odiseeBaseVersion
 val githubRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.trim()?.takeIf { it.isNotEmpty() }
 version = if (githubRunNumber == null) odiseeBaseVersion else "$odiseeBaseVersion-$githubRunNumber"
