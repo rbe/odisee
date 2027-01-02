@@ -37,4 +37,22 @@ Failed: a first trial of that test without `ext/` as an input, because Gradle di
 
 ## Review
 
-Not invoked yet.
+- security: no listener, secret, command, or outside input. Gradle accepts only MAJOR.MINOR.PATCH from `apm.yml`.
+- privacy: no personal data in the diff.
+- ux-ui: not applicable, no screen, control, or visual changes.
+- api-design: not applicable, no route, body, status code, or export changes.
+- observability: the one new build error names `apm.yml` and the expected line.
+- performance: the build reads one small file more. No gain is claimed.
+- [ADR-0007](../adr/ADR-0007.md): gains one rule on the version, which the line `rule change:` covers.
+
+Gates: `make gates` passed with `TOOLS=host`: editorconfig, format, lint, test, and coverage. `make test-changed` passed. `make integration` did not run, because it starts containers. CI runs it. One test was skipped, `OfficeProcessTest.shouldStartOfficeProcess`, which has `@Ignore` on the default branch too and proves no id of this change.
+
+Findings: `r-reviewer` found that the Basic module `_Global.xba` holds MAJOR.MINOR too, while the texts said that only `shared/openapi.json` repeats the version. Fixed with a test and with the texts, and a second review confirmed the fix.
+
+Left alone: the two assertions on `_Global.xba` have no message of their own, because the name of the test says what differs. The examples in the documents keep their version.
+
+- plan: proven: Gradle and `ExtensionArchiveTest` read the version from `apm.yml`, `descriptorsUseTheGitTagVersion` in `make test`.
+- plan: proven: another version in `shared/openapi.json` fails, `OpenApiVersionTest` failed in the trial with 3.0.1.
+- plan: proven: another version in `_Global.xba` fails, `basicLibraryNamesTheMajorAndMinorVersionOfTheProject` failed in the trial with 3.1.
+- plan: proven: an `apm.yml` without a valid version stops the build, `./gradlew help` with `version: x` printed the message.
+- regression: none, this change fixes no fault.
